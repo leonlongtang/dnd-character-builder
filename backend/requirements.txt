@@ -1,0 +1,14 @@
+# Web framework (API server)
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+
+# Database (async)
+sqlalchemy[asyncio]>=2.0.0
+alembic>=1.12.0
+asyncpg>=0.28.0
+aiosqlite>=0.19.0
+
+# HTTP client for fetching dnd5eapi.co (seed only)
+httpx>=0.24.0
+# Env and config
+python-dotenv>=1.0.0

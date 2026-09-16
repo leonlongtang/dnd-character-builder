@@ -1,0 +1,30 @@
+# D&D Character Builder & Combat Tracker
+
+A full-stack app for building D&D 5e characters and running campaigns: a FastAPI backend seeded from the [dnd5eapi.co](https://www.dnd5eapi.co/) SRD data, and a React frontend implementing a 7-step character creation wizard.
+
+## What's built
+
+- **Reference data**: backend seeds classes, races, and other SRD reference data from dnd5eapi.co into PostgreSQL/SQLite at setup time — no runtime calls to the external API.
+- **Campaigns**: DMs can create campaigns (with optional join codes and restrictions); players join and create characters scoped to a campaign.
+- **Character creation**: a 7-step wizard on the frontend, backed by a draft/resume flow (`character_drafts`) and a validation service that enforces D&D rules before a character can be finalized.
+- **Schema history**: 15 Alembic migrations tracking the evolution of the data model (reference tables, users, campaigns, campaign members, characters, drafts).
+- **Dockerized**: both backend and frontend ship with their own `Dockerfile`/`docker-compose.yml` for local or containerized runs.
+
+## In progress
+
+Per the project roadmap, combat tracking, full authentication, and template/import features are scoped as post-MVP (see `roadmap.md`).
+
+## Tech stack
+
+**Backend**: FastAPI, SQLAlchemy (async), Alembic, PostgreSQL/SQLite, Docker
+**Frontend**: React, TypeScript, Vite, Tailwind CSS
+
+## Structure
+
+- `/backend` — FastAPI app, database models/migrations, D&D reference data seeding, campaign/character/validation services. See `backend/README.md` for setup.
+- `/frontend` — React/TypeScript client (lobby, campaigns, 7-step character wizard). See `frontend/README.md` for setup.
+- `prd.md`, `roadmap.md`, `instructions.md` — project planning docs.
+
+## Development notes
+
+Built with AI-assisted development (Claude Code), directed from an initial spec and iterated on against real behavior and test outcomes.

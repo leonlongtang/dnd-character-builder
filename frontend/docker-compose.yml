@@ -1,0 +1,9 @@
+# D&D Character Builder — React frontend (production build served by nginx)
+# Usage: from frontend/ run:  docker compose up --build
+
+services:
+  app:
+    build: .
+    ports:
+      - "5173:80"
+    restart: unless-stopped
