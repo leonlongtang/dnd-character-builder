@@ -2,11 +2,11 @@ import pytest
 from builders import CASTER_CLASSES, CLASSES, K, build
 
 from app.services.rules.contracts import (
-    CharacterChoices, DraftChoices, DraftClassOptions, DraftLevel1Choices, DraftOriginFeatChoices,
+    CharacterChoices, DraftChoices, LevelChoices, DraftClassOptions, DraftLevel1Choices, DraftOriginFeatChoices,
     DraftSpeciesChoices,
 )
 from app.services.rules.pending import pending_choices
-from app.services.rules.validate import validate
+from app.services.rules.validate import level_requirements, validate
 
 
 def codes(errors):
@@ -294,9 +294,25 @@ def test_pending_class_options(cls, expected, ref):
 @pytest.mark.parametrize("cls", list(CLASSES))
 def test_pending_empty_for_complete_character(cls, ref):
     p = pending_choices(build(cls), ref)
+    req = level_requirements(ref.classes[K + cls], 2)
+    expected = [
+        name for name, on in (
+            ("fighting_style", req.fighting_style), ("expertise", req.expertise),
+            ("invocations", req.invocations), ("metamagic", req.metamagic), ("spellbook", req.spellbook),
+        ) if on
+    ]
     assert p.next_level == 2  # level 1 is complete, so pending describes level 2
-    assert "skills" not in p.class_options and "class_equipment" not in p.class_options
+    assert p.hp_gain > 0
+    assert p.needs_subclass is False
+    assert p.class_options == expected
+    assert p.new_cantrips == req.cantrips and p.new_spells == req.prepared
 
 
 def test_caster_list_sanity():
     assert "wizard" in CASTER_CLASSES and "fighter" not in CASTER_CLASSES
+
+
+def test_level_2_character_with_subclass_key_rejected(ref):
+    c = build("fighter")
+    c = c.model_copy(update={"levels": [LevelChoices(level=2)], "subclass_key": K + "fighter-sub"})
+    assert ("subclass_key", "subclass_level") in codes(validate(c, ref))

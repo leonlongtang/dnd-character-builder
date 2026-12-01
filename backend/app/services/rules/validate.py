@@ -506,7 +506,7 @@ def _levels(ctx: _Ctx) -> list[RuleError]:
     if cls is None:
         return out
     subclass_key = ctx.c.subclass_key
-    if not levels and subclass_key is not None:
+    if len(levels) < 2 and subclass_key is not None:
         out.append(_err("subclass_key", "subclass_level", f"A subclass is chosen at level {T.SUBCLASS_LEVEL}."))
 
     base, bonus = ctx.c.base_scores, ctx.c.background_bonus or {}
