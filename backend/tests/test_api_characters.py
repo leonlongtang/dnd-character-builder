@@ -250,3 +250,18 @@ async def test_draft_unknown_campaign_is_404(client):
         "/characters/draft", params={"campaign_id": "00000000-0000-0000-0000-000000000000"}, json={}, headers=h
     )
     assert r.status_code == 404
+
+
+async def test_create_unknown_campaign_is_404(client):
+    h = await _user(client, "nc1")
+    r = await _create(client, h, campaign_id="00000000-0000-0000-0000-000000000000")
+    assert r.status_code == 404
+
+
+async def test_patch_whitespace_name_is_422(client):
+    h = await _user(client, "ws1")
+    cid = (await _create(client, h)).json()["data"]["id"]
+    r = await client.patch(f"/characters/{cid}", json={"name": "   "}, headers=h)
+    assert r.status_code == 422
+    r = await client.patch(f"/characters/{cid}", json={"name": "  Bob "}, headers=h)
+    assert r.json()["data"]["choices"]["name"] == "Bob"

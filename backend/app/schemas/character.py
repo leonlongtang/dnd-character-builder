@@ -16,7 +16,7 @@ class CharacterCreate(CharacterChoices):
 class CharacterPatch(BaseModel):
     """Body for PATCH /characters/{id}. Only these fields can change; rule choices cannot."""
 
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     name: str | None = Field(default=None, min_length=1, max_length=256)
     details: Details | None = None

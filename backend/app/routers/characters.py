@@ -10,7 +10,7 @@ from app.deps import get_current_user_id
 from app.schemas.character import CharacterCreate, CharacterPatch
 from app.services import character as svc
 from app.services import draft as draft_svc
-from app.services.rules.contracts import CharacterChoices, DraftChoices
+from app.services.rules.contracts import DraftChoices
 
 router = APIRouter(prefix="/characters", tags=["characters"])
 
@@ -78,10 +78,9 @@ async def create_character(
     user_id: UUID = Depends(get_current_user_id),
 ) -> dict:
     """Validate through the rules service. 400 {errors: RuleError[]} or 201 with the character."""
-    choices = CharacterChoices.model_validate(body.model_dump(exclude={"campaign_id"}))
     try:
-        return _ok(await svc.create_character(session, choices, body.campaign_id, user_id))
-    except svc.RulesRejected as e:
+        return _ok(await svc.create_character(session, body, user_id))
+    except (svc.RulesRejected, svc.NotFound) as e:
         raise _http(e) from e
 
 

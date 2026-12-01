@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import models
+from app.schemas.character import CharacterCreate
 from app.services.rules import contracts as c
 from app.services.rules.derive import MissingRef, Ref, derive_sheet
 from app.services.rules.pending import pending_choices
@@ -110,7 +111,11 @@ def view(row: models.Character, ref: Ref) -> dict[str, Any]:
     }
 
 
-async def create_character(session: AsyncSession, body: c.CharacterChoices, campaign_id: UUID | None, user_id: UUID) -> dict[str, Any]:
+async def create_character(session: AsyncSession, body: CharacterCreate, user_id: UUID) -> dict[str, Any]:
+    campaign_id = body.campaign_id
+    if campaign_id is not None and await session.get(models.Campaign, campaign_id) is None:
+        raise NotFound(str(campaign_id))
+    body = c.CharacterChoices.model_validate(body.model_dump(exclude={"campaign_id"}))
     ref = await load_ref(session)
     errors = _level_one_only(body.levels) + validate(body, ref)
     if errors:
@@ -164,7 +169,7 @@ async def patch_character(
         raise Forbidden(str(character_id))
     ref = await load_ref(session)
     if name is not None:
-        row.name = name.strip()
+        row.name = name
     if details is not None:
         row.details = details.model_dump(mode="json")
     if current_hp is not None:
