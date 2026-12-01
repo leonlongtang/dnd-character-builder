@@ -1,7 +1,7 @@
 # Roadmap: D&D Character Builder & Combat Tracker
 
 ## Legend
-- 🚧 In Progress
+- 🚧 In Progress / partly built
 - ✅ Complete
 - ⏳ Blocked (reason in notes)
 - 🧊 Icebox (future consideration)
@@ -14,11 +14,11 @@
 
 | Task | Status | Risk | Dependencies | Notes |
 |------|--------|------|--------------|-------|
-| Project setup (FastAPI + React + Tailwind) | 🧊 | Low | — | Backend and frontend repos or monorepo |
-| Database schema + migrations | 🧊 | Low | Project setup | Reference tables + users, campaigns, campaign_members, characters |
-| Seed script (dnd5eapi.co → DB) | 🧊 | Medium | Database schema | Fetch list + detail per resource, upsert |
-| Backend D&D routes (read from DB) | 🧊 | Low | Seed script | GET /dnd/classes, /dnd/races, backgrounds, spells, etc. |
-| Basic frontend layout + navigation | 🧊 | Low | Project setup | Shell for lobby, wizard, and character list |
+| Project setup (FastAPI + React + Tailwind) | ✅ | Low | — | Backend and frontend repos or monorepo |
+| Database schema + migrations | ✅ | Low | Project setup | Reference tables + users, campaigns, campaign_members, characters |
+| Seed script (dnd5eapi.co → DB) | ✅ | Medium | Database schema | Fetch list + detail per resource, upsert |
+| Backend D&D routes (read from DB) | ✅ | Low | Seed script | GET /dnd/classes, /dnd/races, backgrounds, spells, etc. |
+| Basic frontend layout + navigation | ✅ | Low | Project setup | Shell for lobby, wizard, and character list |
 
 **Success Criteria:**
 - [ ] Can run backend and frontend locally
@@ -36,11 +36,11 @@
 
 | Task | Status | Risk | Dependencies | Notes |
 |------|--------|------|--------------|-------|
-| User identity (minimal or anonymous for MVP) | 🧊 | Low | M1 | Username/session; how to associate to join |
-| Campaign domain (models, service) | 🧊 | Low | M1 | Create campaign: name, join_code, is_open, dm_id |
-| Campaign REST API | 🧊 | Low | Campaign domain | POST /campaigns, GET /campaigns (open list), POST join (by code or id) |
-| Campaign members + character ownership | 🧊 | Low | Campaign API | campaign_members; characters have campaign_id, user_id |
-| Character API scoped to campaign/user | 🧊 | Low | — | GET /campaigns/{id}/characters or GET /characters?campaign_id= |
+| User identity (minimal or anonymous for MVP) | ✅ | Low | M1 | Username + X-User-Id header |
+| Campaign domain (models, service) | ✅ | Low | M1 | Create campaign: name, join_code, is_open, dm_id |
+| Campaign REST API | ✅ | Low | Campaign domain | POST /campaigns, GET /campaigns (open list), POST join (by code or id) |
+| Campaign members + character ownership | ✅ | Low | Campaign API | Membership not checked on character create |
+| Character API scoped to campaign/user | ✅ | Low | — | GET /campaigns/{id}/characters or GET /characters?campaign_id= |
 
 **Success Criteria:**
 - [ ] DM can create a campaign (name, optional join code, open/closed)
@@ -57,16 +57,16 @@
 
 | Task | Status | Risk | Dependencies | Notes |
 |------|--------|------|--------------|-------|
-| Lobby page (campaign, my characters, Create New / Template / Import) | 🧊 | Low | M2 | Template and Import post-MVP |
-| Method selection (Standard / Quick / Random) | 🧊 | Low | Lobby | Flows into wizard |
-| Wizard step 1: Campaign constraints + concept | 🧊 | Low | M2 | DM restrictions read-only; name, concept, party role |
-| Wizard step 2: Race + subrace | 🧊 | Low | D&D routes | Load races, subraces; filters/search |
-| Wizard step 3: Class + level + subclass | 🧊 | Low | D&D routes | Starting level from DM; starting equipment choices |
-| Wizard step 4: Ability scores | 🧊 | Low | — | DM method: standard array / point buy / roll; race bonuses |
-| Wizard step 5: Background + skills/tools/languages | 🧊 | Medium | D&D routes | Backgrounds, proficiency resolution |
-| Wizard step 6: Spells + features | 🧊 | Medium | Class detail | Cantrips, prepared spells, feature choices (e.g. fighting style) |
-| Wizard step 7: Equipment + review | 🧊 | Medium | Class/background | Starting equipment + optional purchase; finalize or save draft |
-| Character list + detail (per campaign) | 🧊 | Low | Character API | List and open saved character |
+| Lobby page (campaign, my characters, Create New / Template / Import) | ✅ | Low | M2 | Template and Import post-MVP |
+| Method selection (Standard / Quick / Random) | 🚧 | Low | Lobby | Standard only; Quick/Random not built |
+| Wizard step 1: Campaign constraints + concept | 🚧 | Low | M2 | Name + concept; no DM restrictions; concept not saved on the character |
+| Wizard step 2: Race + subrace | 🚧 | Low | D&D routes | Race only; no subrace picker or filters |
+| Wizard step 3: Class + level + subclass | 🚧 | Low | D&D routes | Class, level, subclass; no starting equipment choices |
+| Wizard step 4: Ability scores | 🚧 | Low | — | Standard array only; no point buy, roll or race bonuses |
+| Wizard step 5: Background + skills/tools/languages | 🚧 | Medium | D&D routes | Skills only; background not selectable; no tools/languages |
+| Wizard step 6: Spells + features | 🚧 | Medium | Class detail | Spells only; no feature choices or spell limits |
+| Wizard step 7: Equipment + review | 🚧 | Medium | Class/background | Review + finalize; no equipment |
+| Character list + detail (per campaign) | ✅ | Low | Character API | List and open saved character |
 
 **Success Criteria:**
 - [ ] User can reach lobby, choose method, complete all 7 steps
@@ -84,11 +84,11 @@
 
 | Task | Status | Risk | Dependencies | Notes |
 |------|--------|------|--------------|-------|
-| character_drafts table + migration | 🧊 | Low | M1 schema | user_id, campaign_id, draft_data JSONB, updated_at |
-| Draft API (save / get / delete) | 🧊 | Low | — | POST /characters/draft, GET for resume, cleanup old drafts |
-| Validation service (backend) | 🧊 | Medium | — | Ability method (array sum, point buy), proficiencies, spells, equipment weight; return clear errors |
-| DM restrictions in validation | 🧊 | Low | Campaign | Allowed sources, banned options, ability method, starting level |
-| Frontend: resume draft, display validation errors | 🧊 | Low | Draft API, validation | Offer resume on wizard load; show errors on finalize |
+| character_drafts table + migration | ✅ | Low | M1 schema | user_id, campaign_id, draft_data JSONB, updated_at |
+| Draft API (save / get / delete) | ✅ | Low | — | POST /characters/draft, GET for resume, cleanup old drafts |
+| Validation service (backend) | 🚧 | Medium | — | Required fields, level, standard-array sum, types; no index, proficiency, spell or equipment checks |
+| DM restrictions in validation | 🧊 | Low | Campaign | Campaigns have no restriction fields yet |
+| Frontend: resume draft, display validation errors | ✅ | Low | Draft API, validation | Draft auto-loads on step 1 |
 
 **Success Criteria:**
 - [ ] User can save draft mid-wizard and resume later
@@ -105,8 +105,8 @@
 
 | Task | Status | Risk | Dependencies | Notes |
 |------|--------|------|--------------|-------|
-| Error states & loading UI | 🧊 | Low | M4 | Spinners, error messages, empty states |
-| README and setup docs | 🧊 | Low | — | Env vars, seed command, run backend/frontend |
+| Error states & loading UI | 🚧 | Low | M4 | Some wizard load errors are silently ignored |
+| README and setup docs | ✅ | Low | — | Env vars, seed command, run backend/frontend |
 | Staging deploy (optional) | 🧊 | Low | All above | Backend + frontend + DB |
 | Production deploy (optional) | 🧊 | Low | Staging | When ready to launch MVP |
 
@@ -138,12 +138,12 @@
 
 ## Current Focus
 
-**Active Milestone:** 1 (Foundation)
+**Active Milestone:** 3 and 4 (finish the wizard and validation)
 
-**This Week:**
-- Project setup (FastAPI + React + Tailwind)
-- Database schema + migrations
-- Seed script for dnd5eapi.co
+**Next:**
+- Subrace, background and equipment in the wizard
+- Fuller validation and tests
+- Join-campaign UI (API exists, no frontend for it)
 
 **Blockers:**
 - None
