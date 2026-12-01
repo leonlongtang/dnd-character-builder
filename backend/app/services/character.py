@@ -63,18 +63,11 @@ def _promote(draft: c.DraftChoices) -> c.CharacterChoices | None:
         return None
 
 
-def _level_one_only(levels: list[Any] | None) -> list[c.RuleError]:
-    if levels:
-        return [c.RuleError(path="levels", code="level_1_only", message="Only level 1 characters can be created for now.")]
-    return []
-
-
 def preview(draft: c.DraftChoices, ref: Ref) -> dict[str, Any]:
     """Validate a draft and derive what can be derived. Nothing is saved."""
-    errors = _level_one_only(draft.levels)
-    errors += validate(draft, ref)
+    errors = validate(draft, ref)
     full = _promote(draft)
-    sheet = _safe_sheet(full, ref) if full is not None and not draft.levels else None
+    sheet = _safe_sheet(full, ref) if full is not None and not errors else None
     return {"sheet": sheet, "errors": errors, "pending": pending_choices(draft, ref)}
 
 
@@ -117,7 +110,7 @@ async def create_character(session: AsyncSession, body: CharacterCreate, user_id
         raise NotFound(str(campaign_id))
     body = c.CharacterChoices.model_validate(body.model_dump(exclude={"campaign_id"}))
     ref = await load_ref(session)
-    errors = _level_one_only(body.levels) + validate(body, ref)
+    errors = validate(body, ref)
     if errors:
         raise RulesRejected(errors)
     dumped = body.model_dump(mode="json")
@@ -130,6 +123,31 @@ async def create_character(session: AsyncSession, body: CharacterCreate, user_id
         )},
     )
     session.add(row)
+    await session.flush()
+    return view(row, ref)
+
+
+async def level_up(
+    session: AsyncSession, character_id: UUID, user_id: UUID, choices: c.LevelChoices
+) -> dict[str, Any]:
+    """Append one level, validate the whole character, and save only if valid. Owner only."""
+    row = await _get(session, character_id)
+    if row.user_id != user_id:
+        raise Forbidden(str(character_id))
+    ref = await load_ref(session)
+    current = _to_choices(row)
+    if len(current.levels) >= 19:
+        raise RulesRejected([c.RuleError(path="levels", code="too_many_levels", message="A character cannot go past level 20.")])
+    update: dict[str, Any] = {"levels": [*current.levels, choices]}
+    if choices.subclass is not None and current.subclass_key is None:
+        update["subclass_key"] = choices.subclass
+    updated = current.model_copy(update=update)
+    errors = validate(updated, ref)
+    if errors:
+        raise RulesRejected(errors)
+    dumped = updated.model_dump(mode="json")
+    row.levels = dumped["levels"]
+    row.subclass_key = dumped["subclass_key"]
     await session.flush()
     return view(row, ref)
 

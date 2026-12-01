@@ -10,7 +10,7 @@ from app.deps import get_current_user_id
 from app.schemas.character import CharacterCreate, CharacterPatch
 from app.services import character as svc
 from app.services import draft as draft_svc
-from app.services.rules.contracts import DraftChoices
+from app.services.rules.contracts import DraftChoices, LevelChoices
 
 router = APIRouter(prefix="/characters", tags=["characters"])
 
@@ -106,6 +106,21 @@ async def patch_character(
 ) -> dict:
     try:
         data = await svc.patch_character(session, character_id, user_id, body.name, body.details, body.current_hp)
+    except (svc.NotFound, svc.Forbidden, svc.RulesRejected) as e:
+        raise _http(e) from e
+    return _ok(data)
+
+
+@router.post("/{character_id}/level-up")
+async def level_up_character(
+    character_id: UUID,
+    body: LevelChoices,
+    session: AsyncSession = Depends(get_async_session),
+    user_id: UUID = Depends(get_current_user_id),
+) -> dict:
+    """Append one level. 400 {errors: RuleError[]} when invalid (nothing saved), 403 unless owner."""
+    try:
+        data = await svc.level_up(session, character_id, user_id, body)
     except (svc.NotFound, svc.Forbidden, svc.RulesRejected) as e:
         raise _http(e) from e
     return _ok(data)

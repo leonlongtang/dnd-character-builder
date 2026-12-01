@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest_asyncio
 
 sys.path.insert(0, str(Path(__file__).parent / "rules"))
-from builders import build, make_ref  # noqa: E402
+from builders import build, build_level, level_up, make_ref  # noqa: E402
 
 from app.db import models  # noqa: E402
 from app.services.rules.contracts import RefArmor  # noqa: E402
@@ -52,6 +52,13 @@ async def _create(client, headers, campaign_id=None, **override):
     return await client.post("/characters", json=body, headers=headers)
 
 
+REF = make_ref()
+
+
+def _full(level, cls="fighter"):
+    return build_level(cls, level, REF).model_dump(mode="json")
+
+
 # ---------------------------------------------------------------- preview
 
 
@@ -79,12 +86,11 @@ async def test_preview_reports_errors_with_paths(client):
     assert any(e["path"] == "level_1_choices.skills" for e in data["errors"])
 
 
-async def test_preview_rejects_levels(client):
-    body = _body()
-    body["levels"] = [{"level": 2}]
+async def test_preview_with_levels_derives_sheet(client):
+    body = _full(2)
     data = (await client.post("/characters/preview", json=body)).json()["data"]
-    assert [e["code"] for e in data["errors"]] == ["level_1_only"]
-    assert data["sheet"] is None
+    assert data["errors"] == []
+    assert data["sheet"]["level"] == 2
 
 
 # ---------------------------------------------------------------- create
@@ -111,13 +117,13 @@ async def test_create_invalid_returns_400_rule_errors(client):
     assert any(e["path"] == "level_1_choices.skills" for e in errors)
 
 
-async def test_create_with_levels_is_400(client):
+async def test_create_with_invalid_levels_is_400(client):
     h = await _user(client, "p1")
     body = _body()
-    body["levels"] = [{"level": 2}]
+    body["levels"] = [{"level": 2, "asi": {"str": 5}}]
     r = await client.post("/characters", json=body, headers=h)
     assert r.status_code == 400
-    assert r.json()["detail"]["errors"][0]["code"] == "level_1_only"
+    assert r.json()["detail"]["errors"]
 
 
 async def test_create_requires_user_header(client):
@@ -265,3 +271,71 @@ async def test_patch_whitespace_name_is_422(client):
     assert r.status_code == 422
     r = await client.patch(f"/characters/{cid}", json={"name": "  Bob "}, headers=h)
     assert r.json()["data"]["choices"]["name"] == "Bob"
+
+
+# ---------------------------------------------------------------- level-up
+
+
+async def test_level_up_step_by_step_equals_create_at_level(client):
+    h = await _user(client, "p1")
+    target = build_level("fighter", 5, REF)
+    body = _body()
+    cid = (await client.post("/characters", json=body, headers=h)).json()["data"]["id"]
+    for lv in target.levels:
+        r = await client.post(f"/characters/{cid}/level-up", json=lv.model_dump(mode="json"), headers=h)
+        assert r.status_code == 200, r.text
+        assert r.json()["data"]["sheet"]["level"] == lv.level
+    stepped = (await client.get(f"/characters/{cid}")).json()["data"]
+    assert stepped["pending"]["next_level"] == 6
+
+    r = await client.post("/characters", json=target.model_dump(mode="json"), headers=h)
+    assert r.status_code == 201, r.text
+    direct = r.json()["data"]
+    assert direct["sheet"] == stepped["sheet"]
+    assert direct["choices"] == stepped["choices"]
+
+
+async def test_level_up_one_to_four_wizard_with_subclass(client):
+    h = await _user(client, "p1")
+    target = build_level("wizard", 4, REF)
+    base = target.model_copy(update={"levels": [], "subclass_key": None})
+    cid = (await client.post("/characters", json=base.model_dump(mode="json"), headers=h)).json()["data"]["id"]
+    for lv in target.levels:
+        r = await client.post(f"/characters/{cid}/level-up", json=lv.model_dump(mode="json"), headers=h)
+        assert r.status_code == 200, r.text
+    got = (await client.get(f"/characters/{cid}")).json()["data"]
+    assert got["sheet"]["level"] == 4
+    assert got["choices"]["subclass_key"] == target.subclass_key
+
+
+async def test_level_up_invalid_rejected_and_not_saved(client):
+    h = await _user(client, "p1")
+    cid = (await client.post("/characters", json=_body(), headers=h)).json()["data"]["id"]
+    r = await client.post(f"/characters/{cid}/level-up", json={"level": 2, "asi": {"str": 2}}, headers=h)
+    assert r.status_code == 400
+    assert r.json()["detail"]["errors"]
+    got = (await client.get(f"/characters/{cid}")).json()["data"]
+    assert got["choices"]["levels"] == []
+    assert got["sheet"]["level"] == 1
+
+
+async def test_level_up_owner_only_and_missing(client):
+    h = await _user(client, "p1")
+    other = await _user(client, "p2")
+    cid = (await client.post("/characters", json=_body(), headers=h)).json()["data"]["id"]
+    lv = build_level("fighter", 2, REF).levels[0].model_dump(mode="json")
+    assert (await client.post(f"/characters/{cid}/level-up", json=lv, headers=other)).status_code == 403
+    missing = "00000000-0000-0000-0000-000000000000"
+    assert (await client.post(f"/characters/{missing}/level-up", json=lv, headers=h)).status_code == 404
+
+
+async def test_level_20_cannot_level_up(client):
+    h = await _user(client, "p1")
+    target = build_level("fighter", 20, REF)
+    r = await client.post("/characters", json=target.model_dump(mode="json"), headers=h)
+    assert r.status_code == 201, r.text
+    cid = r.json()["data"]["id"]
+    assert r.json()["data"]["pending"]["next_level"] is None
+    r = await client.post(f"/characters/{cid}/level-up", json={"level": 20}, headers=h)
+    assert r.status_code == 400
+    assert r.json()["detail"]["errors"][0]["code"] == "too_many_levels"
