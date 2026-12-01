@@ -1,6 +1,6 @@
 # D&D Character Builder API (Backend)
 
-FastAPI backend for the D&D Character Builder & Combat Tracker. Reference data is seeded from dnd5eapi.co and stored in PostgreSQL or SQLite.
+FastAPI backend for the D&D Character Builder & Combat Tracker. Reference data (2024 rules, Open5e v2) is seeded and stored in PostgreSQL or SQLite.
 
 ## Docker
 
@@ -23,7 +23,7 @@ Ensure a `.env` file exists (optional; Compose sets `DATABASE_URL` to the Postgr
 # Run migrations
 docker compose run --rm app alembic upgrade head
 
-# Seed D&D SRD data from dnd5eapi.co
+# Seed D&D 2024 SRD data (not implemented yet)
 docker compose run --rm app python -m app.dnd_seed.run
 ```
 
@@ -31,6 +31,12 @@ docker compose run --rm app python -m app.dnd_seed.run
 
 1. Create a venv and install deps: `pip install -r requirements.txt`
 2. Set `DATABASE_URL` in `.env` (e.g. `sqlite+aiosqlite:///./dnd.db` or `postgresql+asyncpg://user:pass@localhost:5432/dnd`)
-3. Run migrations: `alembic upgrade head`
-4. Optional: seed data: `python -m app.dnd_seed.run`
-5. Start the API: `uvicorn app.main:app --reload`
+3. Start from a fresh database. The schema was reset for the 2024 rules and old 2014 data is not migrated, so delete any existing `dnd.db` (or drop and recreate the Postgres database) first.
+4. Run migrations: `alembic upgrade head` (`alembic downgrade base` undoes it)
+5. Seed data: `python -m app.dnd_seed.run` (not implemented yet; it raises `NotImplementedError` until the 2024 seed lands)
+6. Start the API: `uvicorn app.main:app --reload`
+
+## Tests
+
+From `backend/`: `python -m pytest`. Tests use an in-memory SQLite database; the migration test runs
+`alembic upgrade head` then `downgrade base` on a temporary SQLite file.
