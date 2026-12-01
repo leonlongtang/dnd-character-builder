@@ -7,11 +7,9 @@ Domain terms are in `CONTEXT.md`; scope and status in `prd.md` and `roadmap.md`.
 ## Commands
 
 - Backend (from `backend/`): `uvicorn app.main:app --reload`
+- Backend tests (from `backend/`): `python -m pytest`
 - Seed reference data (from `backend/`): `python -m app.dnd_seed.run`
 - Frontend (from `frontend/`): `npm run dev`, `npm run build`
-
-Known problem: `alembic upgrade head` fails on an empty database, because
-migration 001 uses `create_all` on the current models.
 
 ## Rules
 
@@ -27,7 +25,7 @@ migration 001 uses `create_all` on the current models.
   states.
 - Migrations: explicit `op` calls (never `create_all`), a working `downgrade`,
   and a `# DESTRUCTIVE:` comment on anything that drops data.
-- Services and API contracts need tests (none exist yet).
+- Services and API contracts need tests (pytest is set up in `backend/tests/`).
 - Secrets come from env vars only. Update the README when setup or env vars change.
 - Ask before assuming a game rule (ability scores, equipment, spell limits).
 - Security-sensitive changes need the owner's approval.

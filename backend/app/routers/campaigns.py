@@ -14,7 +14,6 @@ from app.services.campaign import (
     join_campaign as svc_join_campaign,
     list_campaigns as svc_list_campaigns,
 )
-from app.services.character import list_characters as svc_list_characters
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
@@ -83,28 +82,3 @@ async def get_campaign_by_id(
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found.")
     return {"success": True, "data": _campaign_to_data(campaign)}
-
-
-def _character_to_data(c):
-    return {
-        "id": str(c.id),
-        "name": c.name,
-        "campaign_id": str(c.campaign_id) if c.campaign_id else None,
-        "user_id": str(c.user_id) if c.user_id else None,
-        "race_index": c.race_index,
-        "subrace_index": c.subrace_index,
-        "class_index": c.class_index,
-        "subclass_index": c.subclass_index,
-        "level": c.level,
-        "created_at": c.created_at.isoformat(),
-    }
-
-
-@router.get("/{campaign_id}/characters")
-async def list_campaign_characters(
-    campaign_id: UUID,
-    session: AsyncSession = Depends(get_async_session),
-) -> dict:
-    """List characters in this campaign (for lobby)."""
-    characters = await svc_list_characters(session, campaign_id=campaign_id)
-    return {"success": True, "data": [_character_to_data(c) for c in characters]}
