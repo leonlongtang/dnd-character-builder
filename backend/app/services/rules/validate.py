@@ -1,4 +1,4 @@
-"""``validate``: level-1 rule checks, built from small per-section validators.
+"""``validate``: rule checks for levels 1-20, built from small per-section validators.
 
 Accepts a full ``CharacterChoices`` (strict: everything required must be present) or a partial
 ``DraftChoices`` (only filled fields are checked, so the wizard can call preview on every step).
@@ -68,6 +68,64 @@ def level1_requirements(cls: RefClass) -> Level1Requirements:
     )
 
 
+@dataclass(frozen=True)
+class LevelRequirements:
+    """What a class asks for when levelling up to ``level`` (2..20). Shared with ``pending_choices``.
+
+    Spell and option counts are the increase over the previous level, not totals.
+    """
+
+    level: int
+    subclass: bool = False
+    asi_or_feat: bool = False
+    boon: bool = False
+    cantrips: int = 0
+    prepared: int = 0
+    max_spell_level: int = 0
+    spellbook: int = 0
+    expertise: int = 0
+    invocations: int = 0
+    metamagic: int = 0
+    fighting_style: bool = False
+
+
+def _count_at(rows, level: int) -> int:
+    best = max((r.level for r in rows if r.level <= level), default=None)
+    return 0 if best is None else next(r.count for r in rows if r.level == best)
+
+
+def _max_spell_level(cls: RefClass, level: int) -> int:
+    best = max((r.level for r in cls.spell_slots if r.level <= level), default=None)
+    if best is None:
+        return 0
+    row = next(r for r in cls.spell_slots if r.level == best)
+    return max((i + 1 for i, n in enumerate(row.slots) if n > 0), default=0)
+
+
+def level_requirements(cls: RefClass, level: int) -> LevelRequirements:
+    def grow(rows) -> int:
+        return max(0, _count_at(rows, level) - _count_at(rows, level - 1))
+
+    def step(table: dict[str, dict[int, int]]) -> int:
+        t = table.get(cls.name, {})
+        return max(0, T.total_at(t, level) - T.total_at(t, level - 1))
+
+    return LevelRequirements(
+        level=level,
+        subclass=level == T.SUBCLASS_LEVEL,
+        asi_or_feat=level in cls.feat_levels and level != T.BOON_LEVEL,
+        boon=level == T.BOON_LEVEL,
+        cantrips=grow(cls.cantrips),
+        prepared=grow(cls.prepared_spells),
+        max_spell_level=_max_spell_level(cls, level),
+        spellbook=T.SPELLBOOK_PER_LEVEL.get(cls.name, 0),
+        expertise=T.EXPERTISE_AT_LEVEL.get(cls.name, {}).get(level, 0),
+        invocations=step(T.INVOCATIONS_BY_LEVEL),
+        metamagic=step(T.METAMAGIC_BY_LEVEL),
+        fighting_style=T.FIGHTING_STYLE_AT_LEVEL.get(cls.name) == level,
+    )
+
+
 @dataclass
 class _Ctx:
     c: CharacterChoices | DraftChoices
@@ -88,6 +146,10 @@ class _Ctx:
     @property
     def origin(self) -> DraftOriginFeatChoices:
         return self.l1.origin_feat_choices or DraftOriginFeatChoices()
+
+    @property
+    def levels(self) -> list:
+        return list(self.c.levels or [])
 
     @property
     def sc(self) -> DraftSpeciesChoices:
@@ -427,14 +489,199 @@ def _equipment(ctx: _Ctx) -> list[RuleError]:
     return out
 
 
+def _asi_shape(asi: dict, path: str) -> list[RuleError]:
+    vals = sorted(asi.values(), reverse=True)
+    if vals in ([2], [1, 1]):
+        return []
+    return [_err(path, "asi_shape", "An ASI is +2 to one ability or +1 to two abilities.")]
+
+
+def _levels(ctx: _Ctx) -> list[RuleError]:
+    out: list[RuleError] = []
+    levels = ctx.levels
+    if len(levels) > 19:
+        out.append(_err("levels", "too_many_levels", "A character cannot go past level 20."))
+        levels = levels[:19]
+    cls = ctx.cls
+    if cls is None:
+        return out
+    subclass_key = ctx.c.subclass_key
+    if len(levels) < 2 and subclass_key is not None:
+        out.append(_err("subclass_key", "subclass_level", f"A subclass is chosen at level {T.SUBCLASS_LEVEL}."))
+
+    base, bonus = ctx.c.base_scores, ctx.c.background_bonus or {}
+    scores = {a: min(T.ASI_CAP, base.get(a, 10) + bonus.get(a, 0)) for a in ABILITIES} if base else None
+    l1, o1 = ctx.l1, ctx.opts
+    known_cantrips = set(l1.cantrips or [])
+    known_prepared = set(l1.prepared_spells or [])
+    book = list(l1.spellbook or [])
+    known_expertise = set(o1.expertise or [])
+    known_invocations = set(o1.invocations or [])
+    known_metamagic = set(o1.metamagic or [])
+    proficient = set(l1.skills or []) | set(ctx.bg.skills if ctx.bg else []) | set(T.EXPERTISE_EXTRA)
+    if ctx.sc.skill:
+        proficient.add(ctx.sc.skill)
+    proficient |= set(ctx.origin.skills_or_tools or [])
+
+    for i, lv in enumerate(levels):
+        level = i + 2
+        p = f"levels[{i}]"
+        req = level_requirements(cls, level)
+        o = lv.class_options or DraftClassOptions()
+        other = dict(o.other or {})
+        if lv.level is not None and lv.level != level:
+            out.append(_err(f"{p}.level", "level_mismatch", f"Entry {i} must be level {level}."))
+
+        # subclass
+        if req.subclass:
+            sub = lv.subclass
+            if sub is None:
+                if ctx.strict:
+                    out.append(_err(f"{p}.subclass", "required", f"Choose a subclass at level {level}."))
+            elif sub not in ctx.ref.classes:
+                out.append(_err(f"{p}.subclass", "missing_ref", f"Unknown reference key '{sub}'."))
+            elif ctx.ref.classes[sub].subclass_of != cls.key:
+                out.append(_err(f"{p}.subclass", "subclass_wrong_class", f"That is not a {cls.name} subclass."))
+            elif subclass_key is not None and subclass_key != sub:
+                out.append(_err("subclass_key", "subclass_mismatch", "subclass_key must match the level 3 subclass."))
+            elif subclass_key is None and ctx.strict:
+                out.append(_err("subclass_key", "subclass_mismatch", "subclass_key must match the level 3 subclass."))
+        elif lv.subclass is not None:
+            out.append(_err(f"{p}.subclass", "subclass_level", f"A subclass is chosen at level {T.SUBCLASS_LEVEL}."))
+
+        # ASI / feat / boon
+        feat = ctx.ref.feats.get(lv.feat) if lv.feat else None
+        if req.asi_or_feat:
+            if lv.feat is None and not lv.asi:
+                if ctx.strict:
+                    out.append(_err(f"{p}.asi", "required", "Choose an Ability Score Improvement or a feat."))
+            elif lv.feat is not None:
+                if feat is None:
+                    out.append(_err(f"{p}.feat", "missing_ref", f"Unknown reference key '{lv.feat}'."))
+                elif feat.type != "general":
+                    out.append(_err(f"{p}.feat", "invalid_option", "Choose a General feat."))
+                elif feat.name == T.GRAPPLER_FEAT:
+                    a = lv.asi or {}
+                    if len(a) != 1 or list(a.values()) != [1] or next(iter(a)) not in T.GRAPPLER_ABILITIES:
+                        out.append(_err(f"{p}.asi", "grappler_asi", "Grappler adds +1 to Strength or Dexterity."))
+                elif lv.asi:
+                    out.append(_err(f"{p}.asi", "asi_with_feat", "Choose an ASI or a feat, not both."))
+            else:
+                out += _asi_shape(lv.asi, f"{p}.asi")
+        else:
+            if lv.feat is not None:
+                out.append(_err(f"{p}.feat", "not_applicable", f"{cls.name} gets no feat at level {level}."))
+            if lv.asi and not req.boon:
+                out.append(_err(f"{p}.asi", "not_applicable", f"{cls.name} gets no ASI at level {level}."))
+        if req.boon:
+            boon = ctx.ref.feats.get(lv.boon) if lv.boon else None
+            if lv.boon is None:
+                if ctx.strict:
+                    out.append(_err(f"{p}.boon", "required", "Choose an Epic Boon."))
+            elif boon is None:
+                out.append(_err(f"{p}.boon", "missing_ref", f"Unknown reference key '{lv.boon}'."))
+            elif boon.type != "epic_boon":
+                out.append(_err(f"{p}.boon", "invalid_option", "Choose an Epic Boon feat."))
+            if lv.asi:
+                a = lv.asi
+                if len(a) != 1 or list(a.values()) != [1]:
+                    out.append(_err(f"{p}.asi", "boon_asi", "An Epic Boon adds +1 to one ability."))
+        elif lv.boon is not None:
+            out.append(_err(f"{p}.boon", "not_applicable", f"Epic Boons are chosen at level {T.BOON_LEVEL}."))
+        if lv.asi and scores is not None:
+            cap = T.BOON_CAP if req.boon else T.ASI_CAP
+            for ab, v in lv.asi.items():
+                if scores[ab] + v > cap:
+                    out.append(_err(f"{p}.asi.{ab}", "score_cap", f"{ab} cannot exceed {cap}."))
+                scores[ab] = min(cap, scores[ab] + v)
+
+        # spells
+        key = cls.key
+        new_cantrips, new_spells = lv.new_cantrips or [], lv.new_spells or []
+        out += _spell_picks(ctx, f"{p}.new_cantrips", new_cantrips, 0, 0, key, req.cantrips, "cantrips")
+        out += _spell_picks(ctx, f"{p}.new_spells", new_spells, 1, req.max_spell_level, key, req.prepared, "prepared spells")
+        if any(k in known_cantrips for k in new_cantrips):
+            out.append(_err(f"{p}.new_cantrips", "spell_duplicate", "You already know one of those cantrips."))
+        if any(k in known_prepared for k in new_spells):
+            out.append(_err(f"{p}.new_spells", "spell_duplicate", "You already prepared one of those spells."))
+        known_cantrips |= set(new_cantrips)
+        added = [k for k in other.pop(T.OTHER_SPELLBOOK, "").split(",") if k]
+        if req.spellbook:
+            out += _spell_picks(ctx, f"{p}.class_options.other.{T.OTHER_SPELLBOOK}", added, 1, req.max_spell_level,
+                                key, req.spellbook, "spellbook spells")
+            if any(k in book for k in added):
+                out.append(_err(f"{p}.class_options.other.{T.OTHER_SPELLBOOK}", "spell_duplicate",
+                                "Those spells are already in the spellbook."))
+            book += added
+            if any(k not in book for k in new_spells):
+                out.append(_err(f"{p}.new_spells", "prepared_not_in_spellbook", "Prepared spells must come from the spellbook."))
+        elif added:
+            out.append(_err(f"{p}.class_options.other.{T.OTHER_SPELLBOOK}", "not_applicable", f"{cls.name} has no spellbook."))
+        known_prepared |= set(new_spells)
+
+        # class options
+        fs = other.pop(T.OTHER_FIGHTING_STYLE, None)
+        fp = f"{p}.class_options.other.{T.OTHER_FIGHTING_STYLE}"
+        if req.fighting_style:
+            style = ctx.ref.feats.get(fs) if fs else None
+            if fs is None:
+                if ctx.strict:
+                    out.append(_err(fp, "required", "Choose a Fighting Style feat."))
+            elif style is None:
+                out.append(_err(fp, "missing_ref", f"Unknown reference key '{fs}'."))
+            elif style.type != "fighting_style":
+                out.append(_err(fp, "invalid_option", "Choose a Fighting Style feat."))
+        elif fs is not None:
+            out.append(_err(fp, "not_applicable", f"{cls.name} gets no Fighting Style at level {level}."))
+        for extra in other:
+            out.append(_err(f"{p}.class_options.other.{extra}", "not_applicable", f"Unknown option '{extra}'."))
+
+        ep = f"{p}.class_options.expertise"
+        picks = o.expertise or []
+        if req.expertise:
+            for sk in picks:
+                if sk not in proficient:
+                    out.append(_err(ep, "expertise_not_proficient", f"Expertise needs a proficiency: {sk}."))
+                if sk in known_expertise:
+                    out.append(_err(ep, "duplicate", f"{sk} already has Expertise."))
+            if len(set(picks)) != len(picks):
+                out.append(_err(ep, "duplicate", "Choose different expertise skills."))
+            if len(picks) > req.expertise or (ctx.strict and len(picks) != req.expertise):
+                out.append(_err(ep, "expertise_count", f"Choose exactly {req.expertise} for Expertise."))
+        elif picks:
+            out.append(_err(ep, "not_applicable", f"{cls.name} gets no Expertise at level {level}."))
+        known_expertise |= set(picks)
+
+        for field_, needed, names, known, code in (
+            ("invocations", req.invocations, T.INVOCATION_NAMES, known_invocations, "invocation_count"),
+            ("metamagic", req.metamagic, T.METAMAGIC_NAMES, known_metamagic, "metamagic_count"),
+        ):
+            vals = getattr(o, field_) or []
+            fp2 = f"{p}.class_options.{field_}"
+            if needed:
+                for v in vals:
+                    if v not in names:
+                        out.append(_err(fp2, "invalid_option", f"'{v}' is not a valid {field_} option."))
+                    elif v in known:
+                        out.append(_err(fp2, "duplicate", f"{v} is already known."))
+                if len(set(vals)) != len(vals):
+                    out.append(_err(fp2, "duplicate", f"Choose different {field_}."))
+                if len(vals) > needed or (ctx.strict and len(vals) != needed):
+                    out.append(_err(fp2, code, f"Choose exactly {needed} new {field_}."))
+            elif vals:
+                out.append(_err(fp2, "not_applicable", f"{cls.name} gets no new {field_} at level {level}."))
+            known |= set(vals)
+    return out
+
+
 VALIDATORS = (
     _ability_scores, _background_bonus, _skills, _species_choices, _origin_feat_choices,
-    _class_options, _spells, _equipment,
+    _class_options, _spells, _equipment, _levels,
 )
 
 
 def validate(character: CharacterChoices | DraftChoices, ref: Ref) -> list[RuleError]:
-    """Return every rule violation as a ``RuleError`` (empty list: valid). Level 1 only."""
+    """Return every rule violation as a ``RuleError`` (empty list: valid). Covers levels 1-20."""
     ctx = _Ctx(
         c=character,
         ref=ref,

@@ -20,6 +20,7 @@ from app.services.rules.contracts import (
     SkillEntry,
     SpellSaveInfo,
 )
+from app.services.rules.tables import class_options as T
 from app.services.rules.tables.equipment import armor_keys
 from app.services.rules.tables.species import (
     HUMAN_RESOURCEFUL,
@@ -70,8 +71,6 @@ def _mod(score: int) -> int:
 
 
 def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
-    if character.levels:
-        raise ValueError("derive_sheet supports level 1 characters only")
     cls = ref.get("classes", character.class_key, "class_key")
     bg = ref.get("backgrounds", character.background_key, "background_key")
     species = ref.get("species", character.species_key, "species_key")
@@ -81,8 +80,16 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
     scores: dict[Ability, int] = {
         a: min(20, character.base_scores.get(a, 10) + character.background_bonus.get(a, 0)) for a in ABILITIES
     }
+    levels = character.levels
+    level = 1 + len(levels)
+    for lv in levels:
+        cap = T.BOON_CAP if lv.boon else T.ASI_CAP
+        for ab, v in (lv.asi or {}).items():
+            scores[ab] = min(cap, scores[ab] + v)
     mods = {a: _mod(s) for a, s in scores.items()}
-    prof = 2
+    prof = 2 + (level - 1) // 4
+    sub_key = character.subclass_key or next((lv.subclass for lv in levels if lv.subclass), None)
+    sub = ref.get("classes", sub_key, "subclass_key") if sub_key else None
 
     # feats
     feat_keys: list[tuple[str, str]] = []
@@ -93,6 +100,10 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
         feat_keys.append(("species_choices.origin_feat", sc.origin_feat))
     if ch.fighting_style:
         feat_keys.append(("level_1_choices.fighting_style", ch.fighting_style))
+    for i, lv in enumerate(levels):
+        for fld, k in (("feat", lv.feat), ("boon", lv.boon), ("fighting_style", lv.class_options.other.get(T.OTHER_FIGHTING_STYLE))):
+            if k:
+                feat_keys.append((f"levels[{i}].{'class_options.other.' if fld == 'fighting_style' else ''}{fld}", k))
     feats = [ref.get("feats", k, p) for p, k in feat_keys]
     feat_names = [f.name for f in feats]
 
@@ -107,8 +118,15 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
                 skill_names.add(item)
             elif item not in tools:
                 tools.append(item)
+    expertise = set(ch.class_options.expertise)
+    for lv in levels:
+        expertise |= set(lv.class_options.expertise)
     skills = [
-        SkillEntry(name=n, ability=a, bonus=mods[a] + (prof if n in skill_names else 0), proficient=n in skill_names)
+        SkillEntry(
+            name=n, ability=a,
+            bonus=mods[a] + (prof if n in skill_names else 0) + (prof if n in skill_names and n in expertise else 0),
+            proficient=n in skill_names, expertise=n in skill_names and n in expertise,
+        )
         for n, a in SKILL_ABILITY.items()
     ]
     saves = [
@@ -120,12 +138,20 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
     # hp
     if cls.hit_die is None:
         raise MissingRef("class_key", character.class_key)
-    level = 1
     hp_bonus = (level if species.name == "Dwarf" else 0) + (2 * level if "Tough" in feat_names else 0)
-    max_hp = max(1, cls.hit_die + mods["con"] + hp_bonus)
+    per_level = max(1, cls.hit_die // 2 + 1 + mods["con"])
+    max_hp = max(1, cls.hit_die + mods["con"] + hp_bonus) + per_level * len(levels)
 
     # features / feats text
-    features = [f for f in cls.features if (f.level or 1) <= 1]
+    features = [f for f in cls.features if (f.level or 1) <= level]
+    if sub is not None:
+        features += [f for f in sub.features if (f.level or T.SUBCLASS_LEVEL) <= level]
+    for label, field_ in (("Eldritch Invocations", "invocations"), ("Metamagic", "metamagic")):
+        picked = list(getattr(ch.class_options, field_))
+        for lv in levels:
+            picked += getattr(lv.class_options, field_)
+        if picked:
+            features.append(FeatureText(name=label, text=", ".join(picked)))
     features += [FeatureText(name=t.name, text=t.text, level=t.level) for t in species.traits]
     features += _species_features(species, character)
     features += [FeatureText(name=f.name, text=f.text) for f in feats]
@@ -134,10 +160,17 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
     def names(keys: list[str], field_: str) -> list[str]:
         return [ref.get("spells", k, f"level_1_choices.{field_}").name for k in keys]
 
-    cantrips = names(ch.cantrips, "cantrips")
-    prepared = names(ch.prepared_spells, "prepared_spells")
-    spellbook = names(ch.spellbook, "spellbook")
-    row = next((r for r in cls.spell_slots if r.level == 1), None)
+    book_keys = list(ch.spellbook)
+    cantrip_keys, prepared_keys = list(ch.cantrips), list(ch.prepared_spells)
+    for lv in levels:
+        cantrip_keys += lv.new_cantrips
+        prepared_keys += lv.new_spells
+        book_keys += [k for k in lv.class_options.other.get(T.OTHER_SPELLBOOK, "").split(",") if k]
+    cantrips = names(cantrip_keys, "cantrips")
+    prepared = names(prepared_keys, "prepared_spells")
+    spellbook = names(book_keys, "spellbook")
+    best = max((r.level for r in cls.spell_slots if r.level <= level), default=None)
+    row = next((r for r in cls.spell_slots if r.level == best), None)
     slots = list(row.slots) if row else []
     spellcasting = None
     if cls.spellcasting_ability:
@@ -161,7 +194,7 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
 
     return Sheet(
         name=character.name,
-        level=1,
+        level=level,
         scores=scores,
         modifiers=mods,
         proficiency_bonus=prof,
