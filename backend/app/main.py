@@ -13,6 +13,7 @@ from app.config import Settings, get_settings
 from app.db import get_async_session, init_async_engine
 from app.db.base import AsyncSession
 from app.routers import campaigns as campaigns_router
+from app.routers import characters as characters_router
 from app.routers import dnd as dnd_router
 from app.routers import users as users_router
 
@@ -43,6 +44,7 @@ app.add_middleware(
 app.include_router(dnd_router.router, prefix="/dnd")
 app.include_router(users_router.router)
 app.include_router(campaigns_router.router)
+app.include_router(characters_router.router)
 
 
 @app.get("/")
