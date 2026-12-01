@@ -1,10 +1,10 @@
 # D&D Character Builder & Combat Tracker
 
-A full-stack app for building D&D 5e characters and running campaigns: a FastAPI backend seeded from the [dnd5eapi.co](https://www.dnd5eapi.co/) SRD data, and a React frontend implementing a 7-step character creation wizard.
+A full-stack app for building D&D 5e characters and running campaigns: a FastAPI backend seeded from the 2024 SRD via [Open5e v2](https://api.open5e.com/v2/), and a React frontend implementing a 7-step character creation wizard.
 
 ## What's built
 
-- **Reference data**: backend seeds classes, races, and other SRD reference data from dnd5eapi.co into PostgreSQL/SQLite at setup time — no runtime calls to the external API.
+- **Reference data**: backend seeds classes, races, and other SRD reference data from Open5e v2 (`OPEN5E_BASE`) into PostgreSQL/SQLite at setup time — no runtime calls to the external API.
 - **Campaigns**: DMs can create campaigns (with optional join codes); players join via the API (no join screen yet) and create characters scoped to a campaign.
 - **Character creation**: a 7-step wizard on the frontend, backed by a draft/resume flow (`character_drafts`) and a validation service for basic checks (required fields, level, standard array) before a character can be finalized.
 - **Schema**: one explicit Alembic migration (`001_initial`) for the 2024-rules schema. The old 2014 data is not migrated; drop any old database. Run tests with `python -m pytest` from `backend/`.

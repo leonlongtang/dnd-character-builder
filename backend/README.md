@@ -23,7 +23,7 @@ Ensure a `.env` file exists (optional; Compose sets `DATABASE_URL` to the Postgr
 # Run migrations
 docker compose run --rm app alembic upgrade head
 
-# Seed D&D 2024 SRD data (not implemented yet)
+# Seed D&D 2024 SRD data from Open5e v2 (needs network; safe to re-run)
 docker compose run --rm app python -m app.dnd_seed.run
 ```
 
@@ -33,7 +33,7 @@ docker compose run --rm app python -m app.dnd_seed.run
 2. Set `DATABASE_URL` in `.env` (e.g. `sqlite+aiosqlite:///./dnd.db` or `postgresql+asyncpg://user:pass@localhost:5432/dnd`)
 3. Start from a fresh database. The schema was reset for the 2024 rules and old 2014 data is not migrated, so delete any existing `dnd.db` (or drop and recreate the Postgres database) first.
 4. Run migrations: `alembic upgrade head` (`alembic downgrade base` undoes it)
-5. Seed data: `python -m app.dnd_seed.run` (not implemented yet; it raises `NotImplementedError` until the 2024 seed lands)
+5. Seed data: `python -m app.dnd_seed.run` (fetches from `OPEN5E_BASE`, default `https://api.open5e.com/v2`; upserts, never deletes, so it is safe to re-run; exits non-zero and lists failed resources if any fail)
 6. Start the API: `uvicorn app.main:app --reload`
 
 ## Tests
