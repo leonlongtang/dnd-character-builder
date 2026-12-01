@@ -19,8 +19,9 @@ class Settings:
     """Settings loaded from environment. Change .env or env vars to point to a different API or DB."""
 
     def __init__(self) -> None:
-        base = os.getenv("DND_API_BASE", "https://www.dnd5eapi.co/api/2014")
-        self.DND_API_BASE = base.rstrip("/")
+        base = os.getenv("OPEN5E_BASE", "https://api.open5e.com/v2")
+        self.OPEN5E_BASE = base.rstrip("/")
+        self.DND_API_BASE = self.OPEN5E_BASE  # old name, still read by /health
         # PostgreSQL: postgresql+asyncpg://user:pass@localhost:5432/dnd
         # SQLite:    sqlite+aiosqlite:///./dnd.db
         self.DATABASE_URL: str = os.getenv(
