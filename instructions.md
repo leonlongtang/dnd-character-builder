@@ -251,7 +251,7 @@ DND/
 ├── prd.md
 ├── roadmap.md
 ├── instructions.md
-└── .cursorrules
+└── CLAUDE.md
 ```
 
 ---
