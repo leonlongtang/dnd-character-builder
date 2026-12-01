@@ -1,0 +1,1031 @@
+{
+ "count": 20,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "key": "srd-2024_acid-arrow",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Acid Arrow",
+   "desc": "A shimmering green arrow streaks toward a target within range and bursts in a spray of acid. Make a ranged spell attack against the target. On a hit, the target takes 4d4 Acid damage and 2d4 Acid dama",
+   "level": 2,
+   "higher_level": "The damage (both initial and later) increases by 1d4 for each spell slot level above 2.",
+   "target_type": "creature",
+   "range_text": "90 feet",
+   "range": 90,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "material_specified": "powdered rhubarb leaf",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": true,
+   "damage_roll": "4d4",
+   "damage_types": [
+    "acid"
+   ],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_bless",
+   "casting_options": [],
+   "school": {
+    "name": "Enchantment",
+    "key": "enchantment"
+   },
+   "classes": [
+    {
+     "name": "Cleric",
+     "key": "srd-2024_cleric"
+    },
+    {
+     "name": "Paladin",
+     "key": "srd-2024_paladin"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Bless",
+   "desc": "You bless up to three creatures within range. Whenever a target makes an attack roll or a saving throw before the spell ends, the target adds 1d4 to the attack roll or save.",
+   "level": 1,
+   "higher_level": "You can target one additional creature for each spell slot level above 1.",
+   "target_type": "creature",
+   "range_text": "30 feet",
+   "range": 30,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "material_specified": "a Holy Symbol worth 5+ GP",
+   "material_cost": null,
+   "material_consumed": true,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": true,
+   "damage_roll": "1d4",
+   "damage_types": [],
+   "duration": "1 minute",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": true,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_counterspell",
+   "casting_options": [],
+   "school": {
+    "name": "Abjuration",
+    "key": "abjuration"
+   },
+   "classes": [
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Warlock",
+     "key": "srd-2024_warlock"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Counterspell",
+   "desc": "You attempt to interrupt a creature in the process of casting a spell. The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Acti",
+   "level": 3,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "60 feet",
+   "range": 60,
+   "ritual": false,
+   "casting_time": "reaction",
+   "reaction_condition": "which you take when you see a creature within 60 feet of yourself casting a spell with Verbal, Somatic, or Material components",
+   "verbal": false,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "constitution",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_cure-wounds",
+   "casting_options": [],
+   "school": {
+    "name": "Abjuration",
+    "key": "abjuration"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    },
+    {
+     "name": "Cleric",
+     "key": "srd-2024_cleric"
+    },
+    {
+     "name": "Druid",
+     "key": "srd-2024_druid"
+    },
+    {
+     "name": "Paladin",
+     "key": "srd-2024_paladin"
+    },
+    {
+     "name": "Ranger",
+     "key": "srd-2024_ranger"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Cure Wounds",
+   "desc": "A creature you touch regains a number of Hit Points equal to 2d8 plus your spellcasting ability modifier.",
+   "level": 1,
+   "higher_level": "The healing increases by 2d8 for each spell slot level above 1.",
+   "target_type": "creature",
+   "range_text": "Touch",
+   "range": 0,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "2d8",
+   "damage_types": [],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_detect-magic",
+   "casting_options": [],
+   "school": {
+    "name": "Divination",
+    "key": "divination"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    },
+    {
+     "name": "Cleric",
+     "key": "srd-2024_cleric"
+    },
+    {
+     "name": "Druid",
+     "key": "srd-2024_druid"
+    },
+    {
+     "name": "Paladin",
+     "key": "srd-2024_paladin"
+    },
+    {
+     "name": "Ranger",
+     "key": "srd-2024_ranger"
+    },
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Warlock",
+     "key": "srd-2024_warlock"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Detect Magic",
+   "desc": "For the duration, you sense the presence of magical effects within 30 feet of yourself. If you sense such effects, you can take the Magic action to see a faint aura around any visible creature or obje",
+   "level": 1,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "Self",
+   "range": 0,
+   "ritual": true,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "10 minutes",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": true,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_druidcraft",
+   "casting_options": [],
+   "school": {
+    "name": "Transmutation",
+    "key": "transmutation"
+   },
+   "classes": [
+    {
+     "name": "Druid",
+     "key": "srd-2024_druid"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Druidcraft",
+   "desc": "Whispering to the spirits of nature, you create one of the following effects within range.\n\n- ***Weather Sensor.*** You create a Tiny, harmless sensory effect that predicts what the weather will be at",
+   "level": 0,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "30 feet",
+   "range": 30,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_eldritch-blast",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Warlock",
+     "key": "srd-2024_warlock"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Eldritch Blast",
+   "desc": "You hurl a beam of crackling energy. Make a ranged spell attack against one creature or object in range. On a hit, the target takes 1d10 Force damage.",
+   "level": 0,
+   "higher_level": "The spell creates two beams at level 5, three beams at level 11, and four beams at level 17. You can",
+   "target_type": "creature",
+   "range_text": "120 feet",
+   "range": 120,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": true,
+   "damage_roll": "1d10",
+   "damage_types": [
+    "force"
+   ],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_fireball",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Fireball",
+   "desc": "A bright streak flashes from you to a point you choose within range and then blossoms with a low roar into a fiery explosion. Each creature in a 20-foot-radius Sphere centered on that point makes a De",
+   "level": 3,
+   "higher_level": "The damage increases by 1d6 for each spell slot level above 3.",
+   "target_type": "creature",
+   "range_text": "150 feet",
+   "range": 150,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "material_specified": "a ball of bat guano and sulfur",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "dexterity",
+   "attack_roll": false,
+   "damage_roll": "8d6",
+   "damage_types": [
+    "fire"
+   ],
+   "duration": "instantaneous",
+   "shape_type": "sphere",
+   "shape_size": 20,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_guidance",
+   "casting_options": [],
+   "school": {
+    "name": "Divination",
+    "key": "divination"
+   },
+   "classes": [
+    {
+     "name": "Cleric",
+     "key": "srd-2024_cleric"
+    },
+    {
+     "name": "Druid",
+     "key": "srd-2024_druid"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Guidance",
+   "desc": "You touch a willing creature and choose a skill. Until the spell ends, the creature adds 1d4 to any ability check using the chosen skill.",
+   "level": 0,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "Touch",
+   "range": 0,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "1d4",
+   "damage_types": [],
+   "duration": "1 minute",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": true,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_hex",
+   "casting_options": [],
+   "school": {
+    "name": "Enchantment",
+    "key": "enchantment"
+   },
+   "classes": [
+    {
+     "name": "Warlock",
+     "key": "srd-2024_warlock"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Hex",
+   "desc": "You place a curse on a creature that you can see within range. Until the spell ends, you deal an extra 1d6 Necrotic damage to the target whenever you hit it with an attack roll. Also, choose one abili",
+   "level": 1,
+   "higher_level": "Your Concentration can last longer with a spell slot of level 2 (up to 4 hours), 3–4 (up to 8 hours)",
+   "target_type": "creature",
+   "range_text": "90 feet",
+   "range": 90,
+   "ritual": false,
+   "casting_time": "bonus-action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "material_specified": "the petrified eye of a newt",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": true,
+   "damage_roll": "1d6",
+   "damage_types": [
+    "necrotic"
+   ],
+   "duration": "1 hour",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": true,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_hunters-mark",
+   "casting_options": [],
+   "school": {
+    "name": "Divination",
+    "key": "divination"
+   },
+   "classes": [
+    {
+     "name": "Ranger",
+     "key": "srd-2024_ranger"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Hunter's Mark",
+   "desc": "You magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll. You also have A",
+   "level": 1,
+   "higher_level": "Your Concentration can last longer with a spell slot of level 3–4 (up to 8 hours) or 5+ (up to 24 ho",
+   "target_type": "creature",
+   "range_text": "90 feet",
+   "range": 90,
+   "ritual": false,
+   "casting_time": "bonus-action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": true,
+   "damage_roll": "1d6",
+   "damage_types": [
+    "force"
+   ],
+   "duration": "1 hour",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": true,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_light",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    },
+    {
+     "name": "Cleric",
+     "key": "srd-2024_cleric"
+    },
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Light",
+   "desc": "You touch one Large or smaller object that isn't being worn or carried by someone else. Until the spell ends, the object sheds Bright Light in a 20-foot radius and Dim Light for an additional 20 feet.",
+   "level": 0,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "Touch",
+   "range": 0,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": false,
+   "material": true,
+   "material_specified": "a firefly or phosphorescent moss",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "1 hour",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_mage-hand",
+   "casting_options": [],
+   "school": {
+    "name": "Conjuration",
+    "key": "conjuration"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    },
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Warlock",
+     "key": "srd-2024_warlock"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Mage Hand",
+   "desc": "A spectral, floating hand appears at a point you choose within range. The hand lasts for the duration. The hand vanishes if it is ever more than 30 feet away from you or if you cast this spell again. ",
+   "level": 0,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "30 feet",
+   "range": 30,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "1 minute",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_magic-missile",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Magic Missile",
+   "desc": "You create three glowing darts of magical force. Each dart strikes a creature of your choice that you can see within range. A dart deals 1d4 + 1 Force damage to its target. The darts all strike simult",
+   "level": 1,
+   "higher_level": "The spell creates one more dart for each spell slot level above 1.",
+   "target_type": "creature",
+   "range_text": "120 feet",
+   "range": 120,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "1d4 + 1",
+   "damage_types": [
+    "force"
+   ],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_minor-illusion",
+   "casting_options": [],
+   "school": {
+    "name": "Illusion",
+    "key": "illusion"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    },
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Warlock",
+     "key": "srd-2024_warlock"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Minor Illusion",
+   "desc": "You create a sound or an image of an object within range that lasts for the duration. See the descriptions below for the effects of each. The illusion ends if you cast this spell again. If a creature ",
+   "level": 0,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "30 feet",
+   "range": 30,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": false,
+   "somatic": true,
+   "material": true,
+   "material_specified": "a bit of fleece",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "1 minute",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_sacred-flame",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Cleric",
+     "key": "srd-2024_cleric"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Sacred Flame",
+   "desc": "Flame-like radiance descends on a creature that you can see within range. The target must succeed on a Dexterity saving throw or take 1d8 Radiant damage. The target gains no benefit from Half Cover or",
+   "level": 0,
+   "higher_level": "The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8).",
+   "target_type": "creature",
+   "range_text": "60 feet",
+   "range": 60,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "dexterity",
+   "attack_roll": false,
+   "damage_roll": "1d8",
+   "damage_types": [
+    "radiant"
+   ],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_shield",
+   "casting_options": [],
+   "school": {
+    "name": "Abjuration",
+    "key": "abjuration"
+   },
+   "classes": [
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Shield",
+   "desc": "An imperceptible barrier of magical force protects you. Until the start of your next turn, you have a +5 bonus to AC, including against the triggering attack, and you take no damage from Magic Missile",
+   "level": 1,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "Self",
+   "range": 0,
+   "ritual": false,
+   "casting_time": "reaction",
+   "reaction_condition": "which you take when you are hit by an attack roll or targeted by the Magic Missile spell",
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "",
+   "damage_types": [],
+   "duration": "1 round",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_thunderwave",
+   "casting_options": [],
+   "school": {
+    "name": "Evocation",
+    "key": "evocation"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    },
+    {
+     "name": "Druid",
+     "key": "srd-2024_druid"
+    },
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Thunderwave",
+   "desc": "You unleash a wave of thunderous energy. Each creature in a 15-foot Cube originating from you makes a Constitution saving throw. On a failed save, a creature takes 2d8 Thunder damage and is pushed 10 ",
+   "level": 1,
+   "higher_level": "The damage increases by 1d8 for each spell slot level above 1.",
+   "target_type": "creature",
+   "range_text": "Self",
+   "range": 0,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "constitution",
+   "attack_roll": false,
+   "damage_roll": "2d8",
+   "damage_types": [
+    "thunder"
+   ],
+   "duration": "instantaneous",
+   "shape_type": "cube",
+   "shape_size": 15,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_vicious-mockery",
+   "casting_options": [],
+   "school": {
+    "name": "Enchantment",
+    "key": "enchantment"
+   },
+   "classes": [
+    {
+     "name": "Bard",
+     "key": "srd-2024_bard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Vicious Mockery",
+   "desc": "You unleash a string of insults laced with subtle enchantments at one creature you can see or hear within range. The target must succeed on a Wisdom saving throw or take 1d6 Psychic damage and have Di",
+   "level": 0,
+   "higher_level": "The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6).",
+   "target_type": "creature",
+   "range_text": "60 feet",
+   "range": 60,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "wisdom",
+   "attack_roll": true,
+   "damage_roll": "1d6",
+   "damage_types": [
+    "psychic"
+   ],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_wish",
+   "casting_options": [],
+   "school": {
+    "name": "Conjuration",
+    "key": "conjuration"
+   },
+   "classes": [
+    {
+     "name": "Sorcerer",
+     "key": "srd-2024_sorcerer"
+    },
+    {
+     "name": "Wizard",
+     "key": "srd-2024_wizard"
+    }
+   ],
+   "range_unit": "feet",
+   "shape_size_unit": "feet",
+   "name": "Wish",
+   "desc": "*Wish* is the mightiest spell a mortal can cast. By simply speaking aloud, you can alter reality itself.\n\nThe basic use of this spell is to duplicate any other spell of level 8 or lower. If you use it",
+   "level": 9,
+   "higher_level": "",
+   "target_type": "creature",
+   "range_text": "Self",
+   "range": 0,
+   "ritual": false,
+   "casting_time": "action",
+   "reaction_condition": null,
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "material_specified": "",
+   "material_cost": null,
+   "material_consumed": false,
+   "target_count": 1,
+   "saving_throw_ability": "",
+   "attack_roll": false,
+   "damage_roll": "1d10",
+   "damage_types": [
+    "necrotic"
+   ],
+   "duration": "instantaneous",
+   "shape_type": null,
+   "shape_size": null,
+   "concentration": false,
+   "crossreferences": {
+    "to": []
+   }
+  }
+ ]
+}

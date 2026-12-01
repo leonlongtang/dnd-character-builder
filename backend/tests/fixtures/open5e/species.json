@@ -1,0 +1,611 @@
+{
+ "count": 9,
+ "next": null,
+ "previous": null,
+ "results": [
+  {
+   "key": "srd-2024_dragonborn",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 5–7 feet tall)",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Draconic Ancestry",
+     "desc": "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Breath Weapon",
+     "desc": "When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape ",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Damage Resistance",
+     "desc": "You have Resistance to the damage type determined by your Draconic Ancestry trait.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Darkvision",
+     "desc": "You have Darkvision with a range of 60 feet",
+     "type": null,
+     "order": 6,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Draconic Flight",
+     "desc": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retr",
+     "type": null,
+     "order": 7,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Dragonborn",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_dwarf",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 4–5 feet tall) ",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Darkvision",
+     "desc": "You have Darkvision with a range of 120 feet.",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Dwarven Resilience",
+     "desc": "You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition.",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Dwarven Toughness",
+     "desc": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Stonecunning",
+     "desc": "As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.\n",
+     "type": null,
+     "order": 6,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Dwarf",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_elf",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 5–6 feet tall)",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Darkvision",
+     "desc": "You have Darkvision with a range of 60 feet.",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Elven Lineage",
+     "desc": "You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.\n\nWhen you reach character levels 3 and 5",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Fey Ancestry",
+     "desc": "You have Advantage on saving throws you make to avoid or end the Charmed condition.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Keen Senses",
+     "desc": "You have proficiency in the Insight, Perception, or Survival skill.",
+     "type": null,
+     "order": 6,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Trance",
+     "desc": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness.",
+     "type": null,
+     "order": 7,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Elf",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_gnome",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Small (about 3–4 feet tall)",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Darkvision",
+     "desc": "You have Darkvision with a range of 60 feet.",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Gnomish Cunning",
+     "desc": "You have Advantage on Intelligence, Wisdom, and Charisma saving throws.",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Gnomish Lineage",
+     "desc": "You are part of a lineage that grants you supernatural abilities. Choose one of the following options; whichever one you choose, Intelligence, Wisdom, or Charisma is your spellcasting ability for the ",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Gnome",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_goliath",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 7–8 feet tall)",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "35 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Giant Ancestry",
+     "desc": "You are descended from Giants. Choose one of the following benefits—a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you re",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Large Form",
+     "desc": "Starting at character level 5, you can change your size to Large as a Bonus Action if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). F",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Powerful Build",
+     "desc": "You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Goliath",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_halfling",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Small (about 2–3 feet tall) ",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Brave",
+     "desc": "You have Advantage on saving throws you make to avoid or end the Frightened condition.",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Halfling Nimbleness",
+     "desc": "You can move through the space of any creature that is a size larger than you, but you can't stop in the same space.",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Luck",
+     "desc": "When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Naturally Stealthy",
+     "desc": "You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you.",
+     "type": null,
+     "order": 6,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Halfling",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_human",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 4–7 feet tall) or Small (about 2–4 feet tall), chosen when you select this species",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Resourceful",
+     "desc": "You gain Heroic Inspiration whenever you finish a Long Rest.",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Skillful",
+     "desc": "You gain proficiency in one skill of your choice.",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Versatile",
+     "desc": "You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Human",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_orc",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 6–7 feet tall)",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Adrenaline Rush",
+     "desc": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus.\n\nYou can use this trait a number of times equal to your Profi",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Darkvision",
+     "desc": "You have Darkvision with a range of 120 feet.",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Relentless Endurance",
+     "desc": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Orc",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  },
+  {
+   "key": "srd-2024_tiefling",
+   "is_subspecies": false,
+   "traits": [
+    {
+     "name": "Size",
+     "desc": "Medium (about 4–7 feet tall) or Small (about 3–4 feet tall), chosen when you select this species",
+     "type": "SIZE",
+     "order": 1,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Speed",
+     "desc": "30 feet",
+     "type": "SPEED",
+     "order": 2,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Darkvision",
+     "desc": "You have Darkvision with a range of 60 feet.",
+     "type": null,
+     "order": 3,
+     "crossreferences": {
+      "to": []
+     }
+    },
+    {
+     "name": "Fiendish Legacy",
+     "desc": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy.\n\nWhen you reach character",
+     "type": null,
+     "order": 4,
+     "crossreferences": {
+      "to": [
+       {
+        "anchor": "Chill Touch",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_chill-touch/"
+       },
+       {
+        "anchor": "Darkness",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_darkness/"
+       },
+       {
+        "anchor": "False Life",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_false-life/"
+       },
+       {
+        "anchor": "Fire Bolt",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_fire-bolt/"
+       },
+       {
+        "anchor": "Hellish Rebuke",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_hellish-rebuke/"
+       },
+       {
+        "anchor": "Hold Person",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_hold-person/"
+       },
+       {
+        "anchor": "Poison Spray",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_poison-spray/"
+       },
+       {
+        "anchor": "Ray of Enfeeblement",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_ray-of-enfeeblement/"
+       },
+       {
+        "anchor": "Ray of Sickness",
+        "url": "https://api.open5e.com/v2/spells/srd-2024_ray-of-sickness/"
+       }
+      ]
+     }
+    },
+    {
+     "name": "Otherworldly Presence",
+     "desc": "You know the *Thaumaturgy* cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait.",
+     "type": null,
+     "order": 5,
+     "crossreferences": {
+      "to": []
+     }
+    }
+   ],
+   "name": "Tiefling",
+   "desc": "",
+   "subspecies_of": null,
+   "crossreferences": {
+    "to": []
+   }
+  }
+ ]
+}
