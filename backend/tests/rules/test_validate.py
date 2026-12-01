@@ -294,7 +294,8 @@ def test_pending_class_options(cls, expected, ref):
 @pytest.mark.parametrize("cls", list(CLASSES))
 def test_pending_empty_for_complete_character(cls, ref):
     p = pending_choices(build(cls), ref)
-    assert p.class_options == [] and p.new_cantrips == 0 and p.new_spells == 0
+    assert p.next_level == 2  # level 1 is complete, so pending describes level 2
+    assert "skills" not in p.class_options and "class_equipment" not in p.class_options
 
 
 def test_caster_list_sanity():
