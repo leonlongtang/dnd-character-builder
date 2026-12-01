@@ -118,7 +118,11 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
     perception = next(s for s in skills if s.name == "Perception").bonus
 
     # hp
-    max_hp = max(1, (cls.hit_die or 0) + mods["con"])
+    if cls.hit_die is None:
+        raise MissingRef("class_key", character.class_key)
+    level = 1
+    hp_bonus = (level if species.name == "Dwarf" else 0) + (2 * level if "Tough" in feat_names else 0)
+    max_hp = max(1, cls.hit_die + mods["con"] + hp_bonus)
 
     # features / feats text
     features = [f for f in cls.features if (f.level or 1) <= 1]
@@ -161,7 +165,7 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
         scores=scores,
         modifiers=mods,
         proficiency_bonus=prof,
-        initiative=mods["dex"],
+        initiative=mods["dex"] + (prof if "Alert" in feat_names else 0),
         passive_perception=10 + perception,
         max_hp=max_hp,
         current_hp=max(0, max_hp - character.hp_lost),
@@ -203,8 +207,14 @@ def _species_features(species: RefSpecies, character: CharacterChoices) -> list[
 
 def _armor_class(character: CharacterChoices, ref: Ref, mods: dict[Ability, int], feat_names: list[str]) -> int:
     ch = character.level_1_choices
-    keys = armor_keys(character.class_key, ch.class_equipment, character.background_key, ch.background_equipment)
-    items = [ref.get("armor", k, "level_1_choices.class_equipment") for k in keys]
+    items = []
+    for source_keys, path in (
+        (armor_keys(character.class_key, ch.class_equipment, character.background_key, None),
+         "level_1_choices.class_equipment"),
+        (armor_keys(character.class_key, None, character.background_key, ch.background_equipment),
+         "level_1_choices.background_equipment"),
+    ):
+        items += [ref.get("armor", k, path) for k in source_keys]
     body = next((i for i in items if not i.is_shield), None)
     shield = next((i for i in items if i.is_shield), None)
     dex = mods["dex"]

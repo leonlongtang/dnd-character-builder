@@ -71,7 +71,8 @@ def test_every_class_builds_complete_sheet(cls):
     s = derive_sheet(c, make_ref())
     assert s.scores["str"] == 17 and s.scores["con"] == 14 and s.scores["dex"] == 14
     assert s.proficiency_bonus == 2 and s.initiative == 2
-    assert s.max_hp == die + 2 and s.current_hp == s.max_hp
+    assert s.max_hp == die + 2 + 1  # Dwarven Toughness
+    assert s.current_hp == s.max_hp
     assert [x.ability for x in s.saves if x.proficient] == saves
     assert len(s.skills) == 18 and s.tools == ["Gaming Set"]
     assert {x.name for x in s.skills if x.proficient} == {"Arcana", "Athletics", "Intimidation"}
@@ -119,7 +120,7 @@ def test_wizard_spells_and_hp():
     s = derive_sheet(c, make_ref())
     assert s.cantrips == ["Light"] and s.prepared == ["Shield"] and s.spellbook == ["Shield"]
     assert s.spellcasting.save_dc == 8 + 2 + 4
-    assert s.max_hp == 6 + 2
+    assert s.max_hp == 6 + 2 + 1
 
 
 def test_human_skilled():
@@ -162,3 +163,81 @@ def test_missing_armor_ref():
     del ref.armor[K + "chain-mail"]
     with pytest.raises(MissingRef):
         derive_sheet(char(level_1_choices=Level1Choices(class_equipment="A")), ref)
+
+
+def _feat(ref, key, name):
+    ref.feats[K + key] = RefFeat(key=K + key, name=name, type="origin", text=f"{name} text")
+
+
+def test_dwarven_toughness_adds_hp_per_level():
+    s = derive_sheet(char("fighter", species="dwarf"), make_ref())
+    assert s.max_hp == 10 + 2 + 1
+    s = derive_sheet(char("fighter", species="human"), make_ref())
+    assert s.max_hp == 10 + 2
+
+
+def test_tough_feat_adds_two_hp_per_level():
+    ref = make_ref()
+    _feat(ref, "tough", "Tough")
+    ref.backgrounds[K + "soldier"].origin_feat = K + "tough"
+    s = derive_sheet(char("fighter", species="human"), ref)
+    assert s.max_hp == 10 + 2 + 2
+    s = derive_sheet(char("fighter", species="dwarf"), ref)
+    assert s.max_hp == 10 + 2 + 2 + 1
+
+
+def test_alert_adds_proficiency_to_initiative():
+    ref = make_ref()
+    _feat(ref, "alert", "Alert")
+    ref.backgrounds[K + "soldier"].origin_feat = K + "alert"
+    s = derive_sheet(char("fighter"), ref)
+    assert s.initiative == 2 + 2
+    assert derive_sheet(char("fighter"), make_ref()).initiative == 2
+
+
+def test_missing_hit_die_raises_missing_ref():
+    ref = make_ref()
+    ref.classes[K + "fighter"].hit_die = None
+    with pytest.raises(MissingRef) as e:
+        derive_sheet(char("fighter"), ref)
+    assert e.value.error.code == "missing_ref" and e.value.error.path == "class_key"
+
+
+def test_missing_armor_names_class_source(monkeypatch):
+    ref = make_ref()
+    del ref.armor[K + "chain-mail"]
+    with pytest.raises(MissingRef) as e:
+        derive_sheet(char("fighter", level_1_choices=Level1Choices(class_equipment="A")), ref)
+    assert e.value.error.path == "level_1_choices.class_equipment"
+
+
+def test_missing_armor_names_background_source(monkeypatch):
+    from app.services.rules.tables import equipment
+    monkeypatch.setitem(equipment.BACKGROUND_EQUIPMENT_ARMOR, K + "soldier", {"A": (K + "nonexistent",)})
+    c = char("wizard", level_1_choices=Level1Choices(background_equipment="A"))
+    with pytest.raises(MissingRef) as e:
+        derive_sheet(c, make_ref())
+    assert e.value.error.path == "level_1_choices.background_equipment"
+
+
+def test_missing_background_ref():
+    c = char("fighter")
+    c.background_key = K + "nope"
+    with pytest.raises(MissingRef) as e:
+        derive_sheet(c, make_ref())
+    assert e.value.error.path == "background_key"
+
+
+def test_missing_feat_ref():
+    ref = make_ref()
+    ref.backgrounds[K + "soldier"].origin_feat = K + "ghost"
+    with pytest.raises(MissingRef) as e:
+        derive_sheet(char("fighter"), ref)
+    assert e.value.error.path == "background_key"
+
+
+def test_missing_spellbook_ref():
+    c = char("wizard", level_1_choices=Level1Choices(spellbook=[K + "ghost"]))
+    with pytest.raises(MissingRef) as e:
+        derive_sheet(c, make_ref())
+    assert e.value.error.path == "level_1_choices.spellbook"
