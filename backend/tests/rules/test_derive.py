@@ -71,7 +71,8 @@ def test_every_class_builds_complete_sheet(cls):
     s = derive_sheet(c, make_ref())
     assert s.scores["str"] == 17 and s.scores["con"] == 14 and s.scores["dex"] == 14
     assert s.proficiency_bonus == 2 and s.initiative == 2
-    assert s.max_hp == die + 2 + 1  # Dwarven Toughness and s.current_hp == s.max_hp
+    assert s.max_hp == die + 2 + 1  # Dwarven Toughness
+    assert s.current_hp == s.max_hp
     assert [x.ability for x in s.saves if x.proficient] == saves
     assert len(s.skills) == 18 and s.tools == ["Gaming Set"]
     assert {x.name for x in s.skills if x.proficient} == {"Arcana", "Athletics", "Intimidation"}
