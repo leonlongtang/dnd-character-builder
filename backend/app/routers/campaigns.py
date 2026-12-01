@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_async_session
-from app.deps import get_current_user_id
+from app.deps import get_current_user_id, get_optional_user_id
 from app.schemas.campaign import CampaignCreate, CampaignJoin
 from app.services.campaign import (
     create_campaign as svc_create_campaign,
@@ -18,12 +18,13 @@ from app.services.campaign import (
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 
 
-def _campaign_to_data(c):
+def _campaign_to_data(c, viewer_id: UUID | None = None):
+    """Serialize a campaign. join_code is only included for the campaign's DM."""
     return {
         "id": str(c.id),
         "name": c.name,
         "dm_id": str(c.dm_id),
-        "join_code": c.join_code,
+        "join_code": c.join_code if viewer_id is not None and viewer_id == c.dm_id else None,
         "is_open": c.is_open,
         "status": c.status,
         "created_at": c.created_at.isoformat(),
@@ -43,17 +44,18 @@ async def create_campaign(
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
-    return {"success": True, "data": _campaign_to_data(campaign)}
+    return {"success": True, "data": _campaign_to_data(campaign, user_id)}
 
 
 @router.get("")
 async def list_campaigns(
     open: bool | None = None,
     session: AsyncSession = Depends(get_async_session),
+    user_id: UUID | None = Depends(get_optional_user_id),
 ) -> dict:
     """List campaigns. ?open=true for open-only (join list)."""
     campaigns = await svc_list_campaigns(session, open_only=open)
-    return {"success": True, "data": [_campaign_to_data(c) for c in campaigns]}
+    return {"success": True, "data": [_campaign_to_data(c, user_id) for c in campaigns]}
 
 
 @router.post("/join")
@@ -69,16 +71,17 @@ async def join_campaign(
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
-    return {"success": True, "data": _campaign_to_data(campaign)}
+    return {"success": True, "data": _campaign_to_data(campaign, user_id)}
 
 
 @router.get("/{campaign_id}")
 async def get_campaign_by_id(
     campaign_id: UUID,
     session: AsyncSession = Depends(get_async_session),
+    user_id: UUID | None = Depends(get_optional_user_id),
 ) -> dict:
-    """Get campaign by id (for lobby)."""
+    """Get campaign by id (for lobby). join_code is returned only to the DM."""
     campaign = await get_campaign(session, campaign_id)
     if campaign is None:
         raise HTTPException(status_code=404, detail="Campaign not found.")
-    return {"success": True, "data": _campaign_to_data(campaign)}
+    return {"success": True, "data": _campaign_to_data(campaign, user_id)}
