@@ -19,3 +19,13 @@ def get_current_user_id(x_user_id: str | None = Header(None, alias="X-User-Id"))
         return UUID(x_user_id)
     except ValueError as e:
         raise HTTPException(status_code=401, detail="Invalid X-User-Id: must be a UUID.") from e
+
+
+def get_optional_user_id(x_user_id: str | None = Header(None, alias="X-User-Id")) -> UUID | None:
+    """Like get_current_user_id, but anonymous callers (no or invalid header) get None."""
+    if not x_user_id:
+        return None
+    try:
+        return UUID(x_user_id)
+    except ValueError:
+        return None
