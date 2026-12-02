@@ -5,6 +5,7 @@ import CharacterDetailPage from "./pages/CharacterDetailPage";
 import CharacterEditPage from "./pages/CharacterEditPage";
 import CharacterWizardPage from "./pages/CharacterWizardPage";
 import ClassesPage from "./pages/ClassesPage";
+import ClassPage from "./pages/ClassPage";
 import LoginPage from "./pages/LoginPage";
 import LevelUpPage from "./pages/LevelUpPage";
 import LobbyPage from "./pages/LobbyPage";
@@ -70,6 +71,7 @@ function AppRoutes() {
         }
       />
       <Route path="/classes" element={<ClassesPage />} />
+      <Route path="/classes/:key" element={<ClassPage />} />
       <Route path="/" element={<Navigate to="/campaigns" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
