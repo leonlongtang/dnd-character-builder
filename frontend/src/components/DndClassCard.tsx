@@ -38,7 +38,7 @@ const CLASS_ICONS: Record<string, LucideIcon> = {
 
 function getClassIcon(classIndex: string | undefined): LucideIcon {
   if (!classIndex) return Wand2;
-  const icon = CLASS_ICONS[classIndex.toLowerCase()];
+  const icon = CLASS_ICONS[classIndex.toLowerCase().replace(/^.*[_:]/, "")];
   return icon ?? Wand2;
 }
 
@@ -68,11 +68,41 @@ const Badge = ({ variant = "primary", children, className, ...props }: BadgeProp
   );
 };
 
+function FeatureList({ features, small }: { features: CardFeature[]; small?: boolean }) {
+  return (
+    <ul className="space-y-1.5">
+      {features.map((f, i) => (
+        <li
+          key={`${f.name}-${i}`}
+          className={cn("text-[#3e2723] leading-relaxed", small ? "text-xs" : "text-sm")}
+          style={{ fontFamily: "Georgia, serif" }}
+        >
+          {f.level != null && <span className="font-semibold text-[#8B4513]">Lv {f.level} · </span>}
+          <span className="font-bold">{f.name}.</span> {firstSentences(f.text)}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Keep cards scannable: the first ~240 characters, cut at a sentence end where possible. */
+function firstSentences(text: string, max = 240): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = cut.lastIndexOf(". ");
+  return end > 60 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+}
+
+export interface CardFeature {
+  name: string;
+  text: string;
+  level?: number | null;
+}
+
 export interface SubclassCardData {
   name: string;
-  flavor?: string;
-  firstDesc?: string;
-  feel?: string;
+  features: CardFeature[];
 }
 
 export interface DndClassCardProps {
@@ -81,9 +111,8 @@ export interface DndClassCardProps {
   name: string;
   hitDie?: number;
   isCaster?: boolean;
-  savingThrows?: Array<{ name: string }>;
-  shortDescription?: string;
-  feel?: string;
+  savingThrows?: string[];
+  features?: CardFeature[];
   subclasses?: SubclassCardData[];
   className?: string;
 }
@@ -94,8 +123,7 @@ export default function DndClassCard({
   hitDie,
   isCaster,
   savingThrows,
-  shortDescription,
-  feel,
+  features = [],
   subclasses = [],
   className = "",
 }: DndClassCardProps) {
@@ -167,9 +195,9 @@ export default function DndClassCard({
           <div className="mt-3 flex items-center gap-2 flex-wrap">
             <span className="text-[#F5DEB3] text-xs font-semibold opacity-80">Saving Throws:</span>
             <div className="flex gap-1.5 flex-wrap">
-              {savingThrows.map((s, idx) => (
-                <Badge key={idx} variant="secondary" className="font-semibold text-[10px] py-0.5">
-                  {s.name}
+              {savingThrows.map((s) => (
+                <Badge key={s} variant="secondary" className="font-semibold text-[10px] py-0.5 uppercase">
+                  {s}
                 </Badge>
               ))}
             </div>
@@ -179,7 +207,7 @@ export default function DndClassCard({
 
       {/* Parchment body */}
       <div className="p-4 sm:p-5 space-y-4">
-        {shortDescription ? (
+        {features.length > 0 ? (
           <div className="space-y-2">
             <div className="flex items-center gap-2 border-b-2 border-[#8B4513] pb-1.5">
               <div className="w-1.5 h-1.5 bg-[#8B4513] rotate-45" />
@@ -187,49 +215,15 @@ export default function DndClassCard({
                 className="text-sm font-bold text-[#654321] tracking-wide uppercase"
                 style={{ fontFamily: "Georgia, serif" }}
               >
-                Description
+                Features
               </h3>
             </div>
-            <p
-              className="text-[#3e2723] leading-relaxed text-sm"
-              style={{ fontFamily: "Georgia, serif" }}
-            >
-              {shortDescription}
-            </p>
+            <FeatureList features={features} />
           </div>
         ) : (
           <p className="text-[#3e2723]/70 text-sm italic" style={{ fontFamily: "Georgia, serif" }}>
-            No description available.
+            No features available.
           </p>
-        )}
-
-        {feel && (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 border-b-2 border-[#8B4513] pb-1.5">
-              <Sparkles className="w-4 h-4 text-[#CD853F]" />
-              <h3
-                className="text-sm font-bold text-[#654321] tracking-wide"
-                style={{ fontFamily: "Georgia, serif" }}
-              >
-                How It Feels to Play
-              </h3>
-            </div>
-            <div
-              className="relative p-3 rounded-md border-2 border-[#CD853F] bg-[#fef5e7]"
-              style={{ boxShadow: "inset 0 2px 4px rgba(139, 69, 19, 0.1)" }}
-            >
-              <div className="absolute top-1.5 left-1.5 w-2.5 h-2.5 border-l-2 border-t-2 border-[#CD853F]" />
-              <div className="absolute top-1.5 right-1.5 w-2.5 h-2.5 border-r-2 border-t-2 border-[#CD853F]" />
-              <div className="absolute bottom-1.5 left-1.5 w-2.5 h-2.5 border-l-2 border-b-2 border-[#CD853F]" />
-              <div className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 border-r-2 border-b-2 border-[#CD853F]" />
-              <p
-                className="text-[#3e2723] leading-relaxed text-sm italic"
-                style={{ fontFamily: "Georgia, serif" }}
-              >
-                {feel}
-              </p>
-            </div>
-          </div>
         )}
 
         {subclasses.length > 0 && (
@@ -252,35 +246,13 @@ export default function DndClassCard({
                     boxShadow: "inset 0 1px 2px rgba(139, 69, 19, 0.06)",
                   }}
                 >
-                  <div className="flex flex-wrap items-baseline gap-2 mb-1">
-                    <span
-                      className="font-bold text-[#654321]"
-                      style={{ fontFamily: "Georgia, serif" }}
-                    >
-                      {sub.name}
-                    </span>
-                    {sub.flavor && (
-                      <span className="text-[10px] uppercase tracking-wide text-[#8B4513]/80">
-                        {sub.flavor}
-                      </span>
-                    )}
-                  </div>
-                  {sub.firstDesc && (
-                    <p
-                      className="text-[#3e2723] text-xs leading-relaxed mb-2"
-                      style={{ fontFamily: "Georgia, serif" }}
-                    >
-                      {sub.firstDesc}
-                    </p>
-                  )}
-                  {sub.feel && (
-                    <p
-                      className="text-xs text-[#5D4E37] italic border-l-2 border-[#CD853F] pl-2"
-                      style={{ fontFamily: "Georgia, serif" }}
-                    >
-                      {sub.feel}
-                    </p>
-                  )}
+                  <span
+                    className="block font-bold text-[#654321] mb-1"
+                    style={{ fontFamily: "Georgia, serif" }}
+                  >
+                    {sub.name}
+                  </span>
+                  <FeatureList features={sub.features} small />
                 </li>
               ))}
             </ul>
