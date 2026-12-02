@@ -5,6 +5,8 @@ import { CLASS_FLAVOUR, classImagePath, getClassIcon, shortKey } from "../data/c
 import type { ClassFlavour } from "../data/classFlavour";
 import { fetchClass } from "../lib/api";
 import type { RefClass } from "../types/rules";
+import SubclassSection from "../components/SubclassSection";
+import ClassRules from "../components/ClassRules";
 
 const LAST_FIRST_LEVEL = 3;
 
@@ -143,7 +145,8 @@ export default function ClassPage() {
             ))}
           </div>
         </section>
-        {/* Subclass and Full rules sections are added by #47 */}
+        <SubclassSection subclasses={cls.subclasses ?? []} />
+        <ClassRules cls={cls} />
       </div>
     </div>
   );
