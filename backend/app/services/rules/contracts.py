@@ -119,6 +119,7 @@ class RefClass(_Model):
     spell_slots: list[SpellSlotRow] = Field(default_factory=list)
     features: list[FeatureText] = Field(default_factory=list)
     feat_levels: list[int] = Field(default_factory=list)
+    desc: str | None = None
 
 
 class RefBackground(_Model):

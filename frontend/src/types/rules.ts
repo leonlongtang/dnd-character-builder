@@ -57,6 +57,8 @@ export interface RefClass {
   spell_slots: SpellSlotRow[];
   features: FeatureText[];
   feat_levels: number[];
+  /** Subclass description from open5e; null for base classes. */
+  desc: string | null;
   /** Only on GET /dnd/classes and /dnd/classes/{key} for base classes. */
   subclasses?: RefClass[];
 }
