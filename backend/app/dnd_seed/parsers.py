@@ -285,9 +285,13 @@ def parse_class(record: dict) -> RefClass:
         hit_die = int(m.group(1))
     saves = [_ability(key, "saving_throws", s["name"]) for s in record["saving_throws"]]
     features = _class_features(record)
+    desc = (record.get("desc") or "").strip() or None
 
     if parent:
-        return RefClass(key=key, name=record["name"], subclass_of=parent, hit_die=hit_die, saves=saves, features=features)
+        return RefClass(
+            key=key, name=record["name"], subclass_of=parent, hit_die=hit_die, saves=saves,
+            features=features, desc=desc,
+        )
 
     if hit_die is None:
         raise ParseError(key, "hit_dice", "missing for a base class")
@@ -297,10 +301,10 @@ def parse_class(record: dict) -> RefClass:
     core = [f for f in record["features"] if f["feature_type"] == "CORE_TRAITS_TABLE"]
     if len(core) != 1:
         raise ParseError(key, "features", f"expected one CORE_TRAITS_TABLE feature, got {len(core)}")
-    desc = core[0]["desc"]
-    skill_choice = _parse_skill_choice(key, _table_row(key, desc, "Skill Proficiencies"))
+    core_desc = core[0]["desc"]
+    skill_choice = _parse_skill_choice(key, _table_row(key, core_desc, "Skill Proficiencies"))
     equipment = _parse_options(
-        key, "core traits: Starting Equipment", _table_row(key, desc, "Starting Equipment")
+        key, "core traits: Starting Equipment", _table_row(key, core_desc, "Starting Equipment")
     )
 
     asi = [f for f in record["features"] if f["key"].endswith("_ability-score-improvement")]
@@ -335,6 +339,7 @@ def parse_class(record: dict) -> RefClass:
         spell_slots=slots,
         features=features,
         feat_levels=feat_levels,
+        desc=desc,
     )
 
 

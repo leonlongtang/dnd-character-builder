@@ -293,3 +293,8 @@ def test_bad_spell_level_raises():
 def test_not_a_record_raises():
     with pytest.raises(ParseError):
         parsers.parse_spell({"key": "srd-2024_x"})
+
+
+def test_subclass_keeps_desc_and_base_class_has_none(parsed_classes):
+    assert parsed_classes["srd-2024_thief"].desc
+    assert parsed_classes["srd-2024_rogue"].desc is None
