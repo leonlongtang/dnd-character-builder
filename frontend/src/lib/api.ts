@@ -308,6 +308,12 @@ export const fetchSpeciesDetail = (key: string) => getData<RefSpecies>(`/dnd/spe
 /** Base classes, each with its `subclasses`. */
 export const fetchClasses = () => getData<RefClass[]>("/dnd/classes");
 export const fetchClassDetail = (key: string) => getData<RefClass>(`/dnd/classes/${encodeURIComponent(key)}`);
+/** One base class (with subclasses) by short key, e.g. "rogue". Resolves to null when it doesn't exist. */
+export async function fetchClass(shortKey: string): Promise<RefClass | null> {
+  const res = await fetch(apiUrl(`/dnd/classes/srd-2024_${encodeURIComponent(shortKey)}`));
+  if (res.status === 404) return null;
+  return (await parseJson<RefClass>(res)).data;
+}
 export const fetchBackgrounds = () => getData<RefBackground[]>("/dnd/backgrounds");
 export const fetchFeats = (type?: FeatType) => getData<RefFeat[]>(`/dnd/feats${type ? `?type=${type}` : ""}`);
 export const fetchItems = (category?: "armor" | "shield") =>
