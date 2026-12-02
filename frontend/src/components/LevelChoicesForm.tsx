@@ -143,9 +143,9 @@ export interface LevelChoicesFormProps {
   proficient?: string[];
   /** Expertise already taken, so the extra options (Thieves' Tools) can be left out. */
   expertiseHas?: string[];
-  /** Cantrips and spells already known, left out of the pickers. */
+  /** Cantrips and prepared spells already taken (not the spellbook), left out of the pickers. */
   known?: string[];
-  /** Spellbook so far; when set, prepared picks come from it (plus spells copied at this level). */
+  /** Spellbook so far; when set, prepared picks come from it (plus spells copied at this level), and copy picks skip it. */
   spellbook?: string[] | null;
   /** Current ability scores, shown in the ASI pickers when known. */
   scores?: Record<Ability, number>;
@@ -216,8 +216,11 @@ export default function LevelChoicesForm({
   const copied = (value.class_options?.other?.spellbook ?? "").split(",").filter(Boolean);
   const bookSet = spellbook ? new Set([...spellbook, ...copied]) : null;
   const cantripList = spells.filter((s) => s.level === 0 && !knownSet.has(s.key));
-  const spellList = spells.filter((s) => s.level >= 1 && !knownSet.has(s.key));
+  const leveled = spells.filter((s) => s.level >= 1);
+  const spellList = leveled.filter((s) => !knownSet.has(s.key));
   const preparedList = bookSet ? spellList.filter((s) => bookSet.has(s.key)) : spellList;
+  const inBook = new Set(spellbook ?? []);
+  const copyList = leveled.filter((s) => !inBook.has(s.key));
   const feat = feats.find((f) => f.key === value.feat);
   const grappler = !!feat && feat.name === co.GRAPPLER_FEAT;
   const grapplerAbilities = (co.GRAPPLER_ABILITIES as Ability[] | undefined) ?? ["str", "dex"];
@@ -404,7 +407,7 @@ export default function LevelChoicesForm({
               {counts.spellbook > 0 && (
                 <SpellPick
                   label="Spells to copy into your spellbook"
-                  spells={spellList}
+                  spells={copyList}
                   count={counts.spellbook}
                   selected={(value.class_options?.other?.spellbook ?? "").split(",").filter(Boolean)}
                   onChange={(k) => setOther("spellbook", k.join(","))}

@@ -83,8 +83,7 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
   const spellFields = [
     ...(l1.cantrips ?? []),
     ...(l1.prepared_spells ?? []),
-    ...(l1.spellbook ?? []),
-    ...done.flatMap((l) => [...(l.new_cantrips ?? []), ...(l.new_spells ?? []), ...splitList(l.class_options?.other?.spellbook)]),
+    ...done.flatMap((l) => [...(l.new_cantrips ?? []), ...(l.new_spells ?? [])]),
   ];
   const book = [...(l1.spellbook ?? []), ...done.flatMap((l) => splitList(l.class_options?.other?.spellbook))];
   const usesBook = Boolean((co.SPELLBOOK_PER_LEVEL as Record<string, number> | undefined)?.[cls.name]);

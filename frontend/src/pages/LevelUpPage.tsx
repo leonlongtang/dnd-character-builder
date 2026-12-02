@@ -102,7 +102,6 @@ export default function LevelUpPage() {
     known: [
       ...(l1c?.cantrips ?? []),
       ...(l1c?.prepared_spells ?? []),
-      ...bookPicks,
       ...lv.flatMap((l) => [...(l.new_cantrips ?? []), ...(l.new_spells ?? [])]),
     ],
     spellbook: bookPicks.length > 0 ? bookPicks : null,
