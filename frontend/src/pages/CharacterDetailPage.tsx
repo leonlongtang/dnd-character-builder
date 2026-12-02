@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useUser } from "../contexts/UserContext";
 import { deleteCharacter, fetchCharacter, fetchClasses, fetchSpecies } from "../lib/api";
 import { ABILITIES, ABILITY_LABELS, formatModifier, nameLookup } from "../lib/characterSheet";
 import type { CharacterView } from "../types/rules";
@@ -38,6 +39,7 @@ function TextList({ items, empty = "None" }: { items: string[]; empty?: string }
 export default function CharacterDetailPage() {
   const { characterId } = useParams<{ characterId: string }>();
   const navigate = useNavigate();
+  const { userId } = useUser();
   const [character, setCharacter] = useState<CharacterView | null>(null);
   const [names, setNames] = useState<{ cls: (k: string | null | undefined) => string; species: (k: string | null | undefined) => string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -79,6 +81,7 @@ export default function CharacterDetailPage() {
 
   const { choices, sheet } = character;
   const back = character.campaign_id ? `/campaigns/${character.campaign_id}/lobby` : "/campaigns";
+  const isOwner = !!userId && character.user_id === userId;
   const cls = names.cls(choices.class_key);
   const sub = choices.subclass_key ? ` (${names.cls(choices.subclass_key)})` : "";
 
@@ -89,6 +92,14 @@ export default function CharacterDetailPage() {
           ← Back
         </Link>
         <span className="flex gap-2">
+          {isOwner && character.pending.next_level !== null && (
+            <Link
+              to={`/characters/${characterId}/level-up`}
+              className="rounded bg-amber-600 px-3 py-2 text-sm text-white hover:bg-amber-700"
+            >
+              Level up
+            </Link>
+          )}
           <Link
             to={`/characters/${characterId}/edit`}
             className="rounded border border-stone-300 px-3 py-2 text-sm hover:bg-stone-100"
