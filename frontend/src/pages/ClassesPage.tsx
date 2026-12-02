@@ -1,119 +1,33 @@
 import { useEffect, useState } from "react";
 import DndClassCard from "../components/DndClassCard";
-import { CLASS_DESCRIPTIONS } from "../data/classDescriptions";
-import { SRD_SUBCLASS_INDICES, SUBCLASS_FEEL } from "../data/subclassDescriptions";
-import { fetchDndClass, fetchDndClasses, fetchDndSubclass } from "../lib/api";
+import { SrdNote } from "../components/wizard/ui";
+import { fetchClasses } from "../lib/api";
+import type { RefClass } from "../types/rules";
 
-interface DndClassList {
-  index: string;
-  name: string;
-}
+/** Primary features: the first levels, where the class identity is set. */
+const MAX_FEATURE_LEVEL = 3;
 
-interface ClassDetail {
-  index: string;
-  name: string;
-  hit_die?: number;
-  saving_throws?: Array<{ index: string; name: string }>;
-  spellcasting?: { spellcasting_ability?: { name: string } };
-  subclasses?: Array<{ index: string; name: string }>;
-}
-
-interface SubclassDetail {
-  index: string;
-  name: string;
-  subclass_flavor?: string;
-  desc?: string[];
-}
-
-/** Fallback list from our curated descriptions when the API has no classes (e.g. seed not run). */
-function fallbackClassList(): DndClassList[] {
-  return Object.keys(CLASS_DESCRIPTIONS).map((index) => ({
-    index,
-    name: index.charAt(0).toUpperCase() + index.slice(1).replace(/-/g, " "),
-  }));
+function primaryFeatures(c: RefClass) {
+  return c.features.filter((f) => f.level != null && f.level <= MAX_FEATURE_LEVEL);
 }
 
 export default function ClassesPage() {
-  const [classes, setClasses] = useState<DndClassList[]>([]);
-  const [details, setDetails] = useState<Record<string, ClassDetail>>({});
-  const [subclassDetails, setSubclassDetails] = useState<Record<string, SubclassDetail>>({});
+  const [classes, setClasses] = useState<RefClass[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
-    async function load() {
-      // 1) Get class list: API or fallback from our CLASS_DESCRIPTIONS
-      let classList: DndClassList[];
-      try {
-        const list = await fetchDndClasses();
-        classList = list?.length ? list : fallbackClassList();
-      } catch {
-        classList = fallbackClassList();
-      }
-      if (cancelled) return;
-      setClasses(classList);
-
-      // 2) Fetch each class detail; don't fail the page if one 404s (e.g. seed not run)
-      const detailResults = await Promise.all(
-        classList.map((cls) =>
-          fetchDndClass(cls.index).then(
-            (data) => ({ index: cls.index, data }),
-            () => ({ index: cls.index, data: null as Record<string, unknown> | null })
-          )
-        )
-      );
-      if (cancelled) return;
-      const detailMap: Record<string, ClassDetail> = {};
-      detailResults.forEach(({ index, data }) => {
-        const cls = classList.find((c) => c.index === index);
-        if (!cls) return;
-        if (data) {
-          detailMap[index] = {
-            index: (data.index as string) ?? cls.index,
-            name: (data.name as string) ?? cls.name,
-            hit_die: data.hit_die as number | undefined,
-            saving_throws: data.saving_throws as ClassDetail["saving_throws"],
-            spellcasting: data.spellcasting as ClassDetail["spellcasting"],
-            subclasses: data.subclasses as ClassDetail["subclasses"],
-          };
-        }
-      });
-      setDetails(detailMap);
-
-      // 3) Fetch subclass details (optional; page still works without them)
-      const subResults = await Promise.allSettled(
-        SRD_SUBCLASS_INDICES.map((idx) => fetchDndSubclass(idx))
-      );
-      if (cancelled) return;
-      const subMap: Record<string, SubclassDetail> = {};
-      SRD_SUBCLASS_INDICES.forEach((idx, i) => {
-        const res = subResults[i];
-        if (res.status !== "fulfilled" || !res.value) return;
-        const data = res.value as Record<string, unknown>;
-        subMap[idx] = {
-          index: (data.index as string) ?? idx,
-          name: (data.name as string) ?? idx,
-          subclass_flavor: data.subclass_flavor as string | undefined,
-          desc: data.desc as string[] | undefined,
-        };
-      });
-      setSubclassDetails(subMap);
-    }
-
-    load()
+    fetchClasses()
+      .then((data) => {
+        if (!cancelled) setClasses(data);
+      })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load classes");
-        }
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load classes");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-
     return () => {
       cancelled = true;
     };
@@ -152,46 +66,31 @@ export default function ClassesPage() {
             </h1>
           </div>
           <p className="text-amber-900/80 max-w-2xl leading-relaxed">
-            A quick guide to what each class does and how it feels to play. Choose your path before
+            The 2024 SRD classes and subclasses, with their opening features. Choose your path before
             you build your character.
           </p>
         </header>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          {classes.map((c) => {
-            const detail = details[c.index];
-            const desc = CLASS_DESCRIPTIONS[c.index];
-            const hitDie = detail?.hit_die;
-            const savingThrows = detail?.saving_throws;
-            const isCaster = !!detail?.spellcasting;
-            const subclassesData =
-              detail?.subclasses?.map((sub) => {
-                const subDetail = subclassDetails[sub.index];
-                const descLines = subDetail?.desc;
-                const firstDesc = descLines?.length ? descLines[0] : undefined;
-                return {
-                  name: sub.name,
-                  flavor: subDetail?.subclass_flavor,
-                  firstDesc,
-                  feel: SUBCLASS_FEEL[sub.index],
-                };
-              }) ?? [];
+        <SrdNote />
 
-            return (
+        {classes.length === 0 ? (
+          <p className="mt-6 text-amber-900/80">No classes found. Has the reference data been seeded?</p>
+        ) : (
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            {classes.map((c) => (
               <DndClassCard
-                key={c.index}
-                classIndex={c.index}
+                key={c.key}
+                classIndex={c.key}
                 name={c.name}
-                hitDie={hitDie}
-                isCaster={isCaster}
-                savingThrows={savingThrows}
-                shortDescription={desc?.shortDescription}
-                feel={desc?.feel}
-                subclasses={subclassesData}
+                hitDie={c.hit_die ?? undefined}
+                isCaster={!!c.spellcasting_ability}
+                savingThrows={c.saves}
+                features={primaryFeatures(c)}
+                subclasses={(c.subclasses ?? []).map((sub) => ({ name: sub.name, features: sub.features }))}
               />
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
