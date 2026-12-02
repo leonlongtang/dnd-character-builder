@@ -1,43 +1,6 @@
-import type { LucideIcon } from "lucide-react";
-import {
-  Axe,
-  Crosshair,
-  GraduationCap,
-  HandFist,
-  HandHeart,
-  Leaf,
-  Music,
-  Shield,
-  Skull,
-  Sparkles,
-  Sword,
-  VenetianMask,
-  Wand2,
-} from "lucide-react";
 import type { Ability } from "../types/rules";
+import { getClassIcon } from "../data/classFlavour";
 import { ABILITY_NAMES } from "../types/wizard";
-
-/** Class index (e.g. "barbarian") -> icon for the card header */
-const CLASS_ICONS: Record<string, LucideIcon> = {
-  barbarian: Axe,
-  bard: Music,
-  cleric: HandHeart,
-  druid: Leaf,
-  fighter: Sword,
-  monk: HandFist,
-  paladin: Shield,
-  ranger: Crosshair,
-  rogue: VenetianMask,
-  sorcerer: Sparkles,
-  warlock: Skull,
-  wizard: GraduationCap,
-};
-
-function getClassIcon(classIndex: string | undefined): LucideIcon {
-  if (!classIndex) return Wand2;
-  const icon = CLASS_ICONS[classIndex.toLowerCase().replace(/^.*[_:]/, "")];
-  return icon ?? Wand2;
-}
 
 function FeatureList({ features }: { features: CardFeature[] }) {
   return (
