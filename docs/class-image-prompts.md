@@ -133,10 +133,10 @@ wide cinematic fantasy scene, a aasimar sorcerer standing on the right side of t
 wide cinematic fantasy scene, a gnome warlock standing on the right side of the frame, dark hooded coat covered with strange sigils, a pact tome chained at the hip, one hand holding a floating eldritch flame, a shadowy hint of a patron looming behind, a gloomy cliffside ruin above a black sea under a ringed moon stretching to the left, empty dark stormy sky on the left half, fantasy concept art, painterly, dramatic rim lighting, deep crimson, black and sickly green palette, highly detailed
 ```
 
-### Wizard (`wizard.webp`, Human)
+### Wizard (`wizard.webp`, Orc)
 
 ```
-wide cinematic fantasy scene, a human wizard standing on the right side of the frame, long layered blue robes with star embroidery, a pointed hat, a spellbook open in one hand, a tall staff topped with a glowing crystal, a faint aura of arcane runes, a towering candlelit library tower with floating books and winding stairs stretching to the left, empty starry night sky through tall windows on the left half, fantasy concept art, painterly, dramatic rim lighting, midnight blue, silver and warm candle gold palette, highly detailed
+wide cinematic fantasy scene, an orc wizard standing on the right side of the frame, long layered blue robes with star embroidery, a pointed hat, a spellbook open in one hand, a tall staff topped with a glowing crystal, a faint aura of arcane runes, a towering candlelit library tower with floating books and winding stairs stretching to the left, empty starry night sky through tall windows on the left half, fantasy concept art, painterly, dramatic rim lighting, midnight blue, silver and warm candle gold palette, highly detailed
 ```
 
 ## Subclass prompts (optional)
