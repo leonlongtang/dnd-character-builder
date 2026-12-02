@@ -1,5 +1,6 @@
 import type { LevelChoices } from "../../types/rules";
 import type { WizardStepProps } from "../../types/wizard";
+import { shortKey } from "../../data/classFlavour";
 import { ChoiceCard, MultiPick, SelectField, SrdNote, StepErrors, StepHeading } from "./ui";
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
@@ -64,10 +65,21 @@ export default function ClassStep({ state, update, reference, errors }: WizardSt
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6" role="group" aria-label="Class">
         {classes.map((c) => (
-          <ChoiceCard key={c.key} selected={c.key === state.class_key} onClick={() => pickClass(c.key)} title={c.name}>
-            Hit die d{c.hit_die ?? "?"}
-            {c.spellcasting_ability ? " · Spellcaster" : ""}
-          </ChoiceCard>
+          <div key={c.key} className="flex flex-col gap-1">
+            <ChoiceCard selected={c.key === state.class_key} onClick={() => pickClass(c.key)} title={c.name}>
+              Hit die d{c.hit_die ?? "?"}
+              {c.spellcasting_ability ? " · Spellcaster" : ""}
+            </ChoiceCard>
+            {/* Sibling of the card, not inside it: a link can't nest in a button, and clicking it must not select. */}
+            <a
+              href={`/classes/${shortKey(c.key)}`}
+              target="_blank"
+              rel="noopener"
+              className="text-xs text-accent underline px-1 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+            >
+              What's this class like?<span className="sr-only"> (opens in new tab)</span>
+            </a>
+          </div>
         ))}
       </div>
 
