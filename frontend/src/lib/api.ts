@@ -2,6 +2,23 @@
  * API client. Base URL from VITE_API_URL or relative (proxy).
  * X-User-Id is set via setUserId() after POST /users.
  */
+import type {
+  CharacterChoices,
+  CharacterView,
+  DndOptions,
+  DraftChoices,
+  FeatType,
+  LevelChoices,
+  PreviewResult,
+  RefBackground,
+  RefClass,
+  RefFeat,
+  RefSpecies,
+  RefSpell,
+  RefArmor,
+  RuleError,
+} from "../types/rules";
+
 const API_BASE =
   typeof import.meta.env.VITE_API_URL === "string" && import.meta.env.VITE_API_URL
     ? import.meta.env.VITE_API_URL.replace(/\/$/, "")
@@ -29,17 +46,24 @@ function headers(): HeadersInit {
 }
 
 export interface ApiError extends Error {
-  errors?: string[];
+  /** Rule errors from a 400 on create, preview-style validation or level-up. */
+  errors?: RuleError[];
+}
+
+/** FastAPI sends detail as a string, {message, errors}, or (422) a list of {loc, msg}. */
+function errorMessage(json: { detail?: unknown }, status: number): string {
+  const d = json.detail as { message?: string } | { loc?: unknown[]; msg?: string }[] | string | undefined;
+  if (typeof d === "string") return d;
+  if (Array.isArray(d)) {
+    return d.map((x) => `${(x.loc ?? []).slice(1).join(".")}: ${x.msg}`).join("; ") || `API error: ${status}`;
+  }
+  return d?.message ?? `API error: ${status}`;
 }
 
 async function parseJson<T>(res: Response): Promise<{ success: boolean; data: T }> {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err: ApiError = new Error(
-      typeof json.detail === "string"
-        ? json.detail
-        : json.detail?.message ?? `API error: ${res.status}`
-    ) as ApiError;
+    const err: ApiError = new Error(errorMessage(json, res.status)) as ApiError;
     if (Array.isArray(json.detail?.errors)) err.errors = json.detail.errors;
     throw err;
   }
@@ -138,6 +162,7 @@ export interface CharacterFull extends CharacterSummary {
   current_hp: number | null;
 }
 
+/** @deprecated 2014-era payload, replaced by CharacterChoices (see createCharacter). */
 export interface CharacterCreatePayload {
   name: string;
   campaign_id?: string;
@@ -166,16 +191,6 @@ export async function getCharacter(id: string): Promise<CharacterFull> {
   return json.data;
 }
 
-export async function postCharacter(body: CharacterCreatePayload): Promise<CharacterFull> {
-  const res = await fetch(apiUrl("/characters"), {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify(body),
-  });
-  const json = await parseJson<CharacterFull>(res);
-  return json.data;
-}
-
 export type CharacterUpdatePayload = Partial<{
   name: string;
   race_index: string;
@@ -189,6 +204,7 @@ export type CharacterUpdatePayload = Partial<{
   spells: string[];
 }>;
 
+/** @deprecated legacy edit page; the 2024 PATCH takes name, details and current_hp (see updateCharacter). */
 export async function patchCharacter(id: string, body: CharacterUpdatePayload): Promise<CharacterFull> {
   const res = await fetch(apiUrl(`/characters/${id}`), {
     method: "PATCH",
@@ -215,41 +231,6 @@ export async function deleteCharacter(id: string): Promise<void> {
     if (Array.isArray(json.detail?.errors)) err.errors = json.detail.errors;
     throw err;
   }
-}
-
-// --- Drafts (save/resume wizard) ---
-export interface DraftData {
-  id: string;
-  campaign_id: string;
-  user_id: string;
-  draft_data: Record<string, unknown>;
-  updated_at: string;
-}
-
-export async function getDraft(campaignId: string): Promise<DraftData | null> {
-  const res = await fetch(apiUrl(`/characters/draft?campaign_id=${campaignId}`), {
-    headers: headers(),
-  });
-  if (res.status === 404) return null;
-  const json = await parseJson<DraftData>(res);
-  return json.data;
-}
-
-export async function saveDraft(campaignId: string, draftData: Record<string, unknown>): Promise<void> {
-  const res = await fetch(apiUrl("/characters/draft"), {
-    method: "POST",
-    headers: headers(),
-    body: JSON.stringify({ campaign_id: campaignId, draft_data: draftData }),
-  });
-  await parseJson<unknown>(res);
-}
-
-export async function deleteDraft(campaignId: string): Promise<void> {
-  const res = await fetch(apiUrl(`/characters/draft?campaign_id=${campaignId}`), {
-    method: "DELETE",
-    headers: headers(),
-  });
-  await parseJson<{ deleted: boolean }>(res);
 }
 
 // --- D&D reference ---
@@ -307,31 +288,77 @@ export async function fetchDndBackgrounds(): Promise<{ index: string; name: stri
   return json.data;
 }
 
-export interface DndSpellOption {
-  index: string;
-  name: string;
-  level: number;
+
+// ---------------------------------------------------------------- 2024 rules API
+// Typed from src/types/rules.ts. Reference data comes from /dnd/*, characters from /characters/*.
+
+async function getData<T>(path: string, withUser = false): Promise<T> {
+  const res = await fetch(apiUrl(path), withUser ? { headers: headers() } : undefined);
+  return (await parseJson<T>(res)).data;
 }
 
-export async function fetchDndSpells(): Promise<DndSpellOption[]> {
-  const res = await fetch(apiUrl("/dnd/spells"));
-  const json = await parseJson<DndSpellOption[]>(res);
-  return json.data;
+async function sendData<T>(method: "POST" | "PATCH", path: string, body: unknown): Promise<T> {
+  const res = await fetch(apiUrl(path), { method, headers: headers(), body: JSON.stringify(body) });
+  return (await parseJson<T>(res)).data;
 }
 
-/** Spell indices available to a class (from GET /dnd/classes/{classIndex}/spells). */
-export async function fetchDndClassSpells(classIndex: string): Promise<string[]> {
-  const res = await fetch(apiUrl(`/dnd/classes/${classIndex}/spells`));
-  const json = await parseJson<string[] | string>(res);
-  const data = json.data;
-  if (Array.isArray(data)) return data;
-  if (typeof data === "string") {
-    try {
-      const parsed = JSON.parse(data) as unknown;
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
-    } catch {
-      return [];
-    }
-  }
-  return [];
+// --- /dnd/* reference (read-only) ---
+export const fetchSpecies = () => getData<RefSpecies[]>("/dnd/species");
+export const fetchSpeciesDetail = (key: string) => getData<RefSpecies>(`/dnd/species/${encodeURIComponent(key)}`);
+/** Base classes, each with its `subclasses`. */
+export const fetchClasses = () => getData<RefClass[]>("/dnd/classes");
+export const fetchClassDetail = (key: string) => getData<RefClass>(`/dnd/classes/${encodeURIComponent(key)}`);
+export const fetchBackgrounds = () => getData<RefBackground[]>("/dnd/backgrounds");
+export const fetchFeats = (type?: FeatType) => getData<RefFeat[]>(`/dnd/feats${type ? `?type=${type}` : ""}`);
+export const fetchItems = (category?: "armor" | "shield") =>
+  getData<RefArmor[]>(`/dnd/items${category ? `?category=${category}` : ""}`);
+export const fetchOptions = () => getData<DndOptions>("/dnd/options");
+
+export function fetchSpells(filter: { classKey?: string; maxLevel?: number } = {}): Promise<RefSpell[]> {
+  const q = new URLSearchParams();
+  if (filter.classKey) q.set("class_key", filter.classKey);
+  if (filter.maxLevel !== undefined) q.set("max_level", String(filter.maxLevel));
+  const qs = q.toString();
+  return getData<RefSpell[]>(`/dnd/spells${qs ? `?${qs}` : ""}`);
+}
+
+// --- characters ---
+/** Validate and derive a draft without saving. */
+export const previewCharacter = (draft: DraftChoices) =>
+  sendData<PreviewResult>("POST", "/characters/preview", draft);
+
+export const createCharacter = (body: CharacterChoices & { campaign_id?: string }) =>
+  sendData<CharacterView>("POST", "/characters", body);
+
+export const fetchCharacter = (id: string) => getData<CharacterView>(`/characters/${id}`, true);
+export const fetchCharacterList = (campaignId?: string) =>
+  getData<CharacterView[]>(`/characters${campaignId ? `?campaign_id=${campaignId}` : ""}`, true);
+
+/** PATCH changes only name, details and current HP. */
+export const updateCharacter = (
+  id: string,
+  body: { name?: string; details?: DraftChoices["details"]; current_hp?: number },
+) => sendData<CharacterView>("PATCH", `/characters/${id}`, body);
+
+/** Level-up: one `LevelChoices` entry. Lands with #13. */
+export const levelUpCharacter = (id: string, body: LevelChoices) =>
+  sendData<CharacterView>("POST", `/characters/${id}/level-up`, body);
+
+// --- drafts (one per campaign and user) ---
+export async function loadDraft(campaignId: string): Promise<DraftChoices | null> {
+  const res = await fetch(apiUrl(`/characters/draft?campaign_id=${campaignId}`), { headers: headers() });
+  if (res.status === 404) return null;
+  return (await parseJson<DraftChoices>(res)).data;
+}
+
+export const saveDraft = (campaignId: string, draft: DraftChoices) =>
+  sendData<DraftChoices>("POST", `/characters/draft?campaign_id=${campaignId}`, draft);
+
+export async function deleteDraft(campaignId: string): Promise<void> {
+  const res = await fetch(apiUrl(`/characters/draft?campaign_id=${campaignId}`), {
+    method: "DELETE",
+    headers: headers(),
+  });
+  if (res.status === 404) return;
+  await parseJson<null>(res);
 }
