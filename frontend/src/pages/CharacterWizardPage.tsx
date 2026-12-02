@@ -12,7 +12,7 @@ import {
   previewCharacter,
   saveDraft,
 } from "../lib/api";
-import type { PreviewResult } from "../types/rules";
+import type { CharacterView, PreviewResult } from "../types/rules";
 import type { WizardReference, WizardState } from "../types/wizard";
 
 const PREVIEW_DELAY_MS = 400;
@@ -58,6 +58,9 @@ export default function CharacterWizardPage() {
   const [previewing, setPreviewing] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [previewTick, setPreviewTick] = useState(0);
+  const [draftAttempt, setDraftAttempt] = useState(0);
+  const [created, setCreated] = useState<CharacterView | null>(null);
+  const [creating, setCreating] = useState(false);
   const dirty = useRef(false);
   const unsaved = useRef(false);
   const latest = useRef<WizardState>({});
@@ -66,16 +69,30 @@ export default function CharacterWizardPage() {
   useEffect(() => {
     if (!campaignId) return;
     let live = true;
+    setDraftError(null);
+    // Autosave stays off until a load succeeds, so a failed load can never overwrite the real draft.
     loadDraft(campaignId)
       .then((d) => {
-        if (live && d) setState(d);
+        if (!live) return;
+        if (d) setState(d);
+        setDraftLoaded(true);
       })
-      .catch((e) => live && setDraftError(e instanceof Error ? e.message : "Could not load your draft"))
-      .finally(() => live && setDraftLoaded(true));
+      .catch((e) => live && setDraftError(e instanceof Error ? e.message : "Could not load your draft"));
     return () => {
       live = false;
     };
-  }, [campaignId]);
+  }, [campaignId, draftAttempt]);
+
+  const beginCreate = useCallback(() => {
+    unsaved.current = false;
+    dirty.current = false;
+    setCreating(true);
+  }, []);
+  const endCreate = useCallback((character: CharacterView | null) => {
+    if (character) setCreated(character);
+    else dirty.current = true;
+    setCreating(false);
+  }, []);
 
   const update = useCallback((patch: WizardState) => {
     dirty.current = true;
@@ -106,7 +123,7 @@ export default function CharacterWizardPage() {
 
   // Save the draft after the player has changed something.
   useEffect(() => {
-    if (!campaignId || !draftLoaded || !dirty.current) return;
+    if (!campaignId || !draftLoaded || !dirty.current || creating || created) return;
     let live = true;
     latest.current = state;
     setDraftStatus("saving");
@@ -123,7 +140,7 @@ export default function CharacterWizardPage() {
       live = false;
       clearTimeout(t);
     };
-  }, [state, campaignId, draftLoaded]);
+  }, [state, campaignId, draftLoaded, creating, created]);
 
   // Leaving the wizard inside the debounce window must not lose the last edits.
   useEffect(() => {
@@ -154,6 +171,16 @@ export default function CharacterWizardPage() {
       <div className="max-w-3xl mx-auto" role="alert">
         <p className="text-red-600 mb-3">{referenceError}</p>
         <button type="button" onClick={retryReference} className="min-h-11 px-4 rounded border border-stone-400 bg-white">
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (draftError && !draftLoaded) {
+    return (
+      <div className="max-w-3xl mx-auto" role="alert">
+        <p className="text-red-600 mb-3">Could not load your draft: {draftError}</p>
+        <button type="button" onClick={() => setDraftAttempt((n) => n + 1)} className="min-h-11 px-4 rounded border border-stone-400 bg-white">
           Try again
         </button>
       </div>
@@ -201,7 +228,6 @@ export default function CharacterWizardPage() {
         </ol>
       </nav>
 
-      {draftError && <p role="alert" className="mb-3 text-sm text-red-600">{draftError}</p>}
       {previewError && (
         <div role="alert" className="mb-3 text-sm text-red-600 flex flex-wrap items-center gap-2">
           <span>Could not check your choices: {previewError}</span>
@@ -220,6 +246,9 @@ export default function CharacterWizardPage() {
         previewing={previewing}
         campaignId={campaignId}
         goToStep={goToStep}
+        created={created}
+        beginCreate={beginCreate}
+        endCreate={endCreate}
       />
 
       <div className="mt-6 flex justify-between gap-2">

@@ -71,17 +71,16 @@ export default function ClassStep({ state, update, reference, errors }: WizardSt
         ))}
       </div>
 
+      <SelectField
+        label="Starting level"
+        value={String(level)}
+        placeholder="Level 1"
+        onChange={(v) => setLevel(v ? Number(v) : 1)}
+        options={LEVELS.map((n) => ({ value: String(n), label: `Level ${n}` }))}
+        hint={level > 1 ? <p className="text-xs text-stone-500 mt-1">Levels 2 to {level} get their choices in the Level choices step.</p> : undefined}
+      />
       {cls && (
         <>
-          <SelectField
-            label="Starting level"
-            value={String(level)}
-            placeholder="Level 1"
-            onChange={(v) => setLevel(v ? Number(v) : 1)}
-            options={LEVELS.map((n) => ({ value: String(n), label: `Level ${n}` }))}
-            hint={level > 1 ? <p className="text-xs text-stone-500 mt-1">Levels 2 to {level} get their choices in the Level choices step.</p> : undefined}
-          />
-
           {cls.skill_choice && (
             <MultiPick
               label="Class skills"

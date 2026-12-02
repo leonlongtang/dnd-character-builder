@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { createCharacter, deleteDraft, type ApiError } from "../../lib/api";
-import type { CharacterChoices, CharacterView, RuleError } from "../../types/rules";
+import type { CharacterChoices, RuleError } from "../../types/rules";
 import { ABILITY_KEYS, type WizardStepProps } from "../../types/wizard";
 import { STEP_TITLES } from "./stepTitles";
 import { stepForPath } from "./stepPaths";
@@ -47,11 +47,10 @@ function ErrorList({ errors, goToStep }: { errors: RuleError[]; goToStep: (n: nu
   );
 }
 
-export default function ReviewStep({ state, preview, previewing, campaignId, goToStep }: WizardStepProps) {
+export default function ReviewStep({ state, preview, previewing, campaignId, goToStep, created, beginCreate, endCreate }: WizardStepProps) {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [createErrors, setCreateErrors] = useState<RuleError[]>([]);
-  const [created, setCreated] = useState<CharacterView | null>(null);
 
   // Preview only reports "required" for values already filled in, so list the top-level pieces still missing.
   const missing: { step: number; what: string }[] = [
@@ -70,15 +69,17 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
     setCreating(true);
     setCreateError(null);
     setCreateErrors([]);
+    beginCreate();
+    let made = null;
     try {
-      const made = await createCharacter({ ...(stripNulls(state) as CharacterChoices), campaign_id: campaignId });
+      made = await createCharacter({ ...(stripNulls(state) as CharacterChoices), campaign_id: campaignId });
       await deleteDraft(campaignId).catch(() => undefined);
-      setCreated(made);
     } catch (e) {
       const err = e as ApiError;
       if (err.errors?.length) setCreateErrors(err.errors);
       else setCreateError(err.message || "Could not create the character.");
     } finally {
+      endCreate(made);
       setCreating(false);
     }
   };

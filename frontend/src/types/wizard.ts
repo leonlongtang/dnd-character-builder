@@ -1,6 +1,6 @@
 /** Wizard types shared by the shell and the step components in src/components/wizard/. */
 import type { ComponentType } from "react";
-import type { DndOptions, DraftChoices, PreviewResult, RefBackground, RefClass, RefFeat, RefSpecies, RuleError } from "./rules";
+import type { CharacterView, DndOptions, DraftChoices, PreviewResult, RefBackground, RefClass, RefFeat, RefSpecies, RuleError } from "./rules";
 
 export const ABILITY_KEYS = ["str", "dex", "con", "int", "wis", "cha"] as const;
 export const ABILITY_NAMES: Record<(typeof ABILITY_KEYS)[number], string> = {
@@ -44,6 +44,12 @@ export interface WizardStepProps {
   campaignId: string;
   /** Jump to a step by number (1-9). */
   goToStep: (step: number) => void;
+  /** The character once Create succeeded; lives in the shell so Back then Review cannot create twice. */
+  created: CharacterView | null;
+  /** Call before Create: stops draft autosave. */
+  beginCreate: () => void;
+  /** Call after Create: `true` on success (autosave stays off), `false` on failure (autosave resumes). */
+  endCreate: (character: CharacterView | null) => void;
 }
 
 export interface WizardStepDef {

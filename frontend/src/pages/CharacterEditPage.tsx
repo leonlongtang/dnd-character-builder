@@ -67,8 +67,8 @@ export default function CharacterEditPage() {
       await patchCharacter(characterId, body);
       navigate(`/characters/${characterId}`, { replace: true });
     } catch (e) {
-      const err = e as { errors?: string[]; message?: string };
-      setError(err.errors?.join("\n") ?? (err.message ?? "Failed to save"));
+      const err = e as { errors?: { message: string }[]; message?: string };
+      setError(err.errors?.length ? err.errors.map((x) => x.message).join("\n") : (err.message ?? "Failed to save"));
     } finally {
       setSaving(false);
     }
