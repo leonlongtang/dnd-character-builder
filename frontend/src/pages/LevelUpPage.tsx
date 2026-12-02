@@ -92,6 +92,22 @@ export default function LevelUpPage() {
     }
   }
 
+  const ch = character.choices;
+  const lv = ch.levels ?? [];
+  const l1c = ch.level_1_choices;
+  const split = (v?: string | null) => (v ?? "").split(",").filter(Boolean);
+  const bookPicks = [...(l1c?.spellbook ?? []), ...lv.flatMap((l) => split(l.class_options?.other?.spellbook))];
+  const taken = {
+    expertise: [...(l1c?.class_options?.expertise ?? []), ...lv.flatMap((l) => l.class_options?.expertise ?? [])],
+    known: [
+      ...(l1c?.cantrips ?? []),
+      ...(l1c?.prepared_spells ?? []),
+      ...bookPicks,
+      ...lv.flatMap((l) => [...(l.new_cantrips ?? []), ...(l.new_spells ?? [])]),
+    ],
+    spellbook: bookPicks.length > 0 ? bookPicks : null,
+  };
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
       <Link to={back} className="text-sm text-amber-700 hover:underline">← Back</Link>
@@ -108,6 +124,10 @@ export default function LevelUpPage() {
         options={options}
         proficient={(character.sheet?.skills ?? []).filter((s) => s.proficient && !s.expertise).map((s) => s.name)}
         scores={character.sheet?.scores}
+        hpIncludesCon
+        expertiseHas={taken.expertise}
+        known={taken.known}
+        spellbook={taken.spellbook}
         errors={ruleErrors}
         disabled={saving}
       />

@@ -141,11 +141,19 @@ export interface LevelChoicesFormProps {
   options: DndOptions;
   /** Skills (and tools) that can take Expertise. */
   proficient?: string[];
+  /** Expertise already taken, so the extra options (Thieves' Tools) can be left out. */
+  expertiseHas?: string[];
+  /** Cantrips and spells already known, left out of the pickers. */
+  known?: string[];
+  /** Spellbook so far; when set, prepared picks come from it (plus spells copied at this level). */
+  spellbook?: string[] | null;
   /** Current ability scores, shown in the ASI pickers when known. */
   scores?: Record<Ability, number>;
   /** Errors from the server for this level. */
   errors?: RuleError[];
   disabled?: boolean;
+  /** True when `pending.hp_gain` already includes the Constitution modifier (server pending). */
+  hpIncludesCon?: boolean;
 }
 
 /** Renders one level's `PendingChoices` and returns a `LevelChoices` through `onChange`. */
@@ -157,9 +165,13 @@ export default function LevelChoicesForm({
   feats,
   options,
   proficient = [],
+  expertiseHas = [],
+  known = [],
+  spellbook = null,
   scores,
   errors = [],
   disabled = false,
+  hpIncludesCon = false,
 }: LevelChoicesFormProps) {
   const co: CO = options.class_options ?? {};
   const level = pending.next_level ?? value.level ?? 2;
@@ -200,8 +212,12 @@ export default function LevelChoicesForm({
   const generalFeats = feats.filter((f) => f.type === "general");
   const boons = feats.filter((f) => f.type === "epic_boon");
   const fightingStyles = feats.filter((f) => f.type === "fighting_style");
-  const cantripList = spells.filter((s) => s.level === 0);
-  const spellList = spells.filter((s) => s.level >= 1);
+  const knownSet = new Set(known);
+  const copied = (value.class_options?.other?.spellbook ?? "").split(",").filter(Boolean);
+  const bookSet = spellbook ? new Set([...spellbook, ...copied]) : null;
+  const cantripList = spells.filter((s) => s.level === 0 && !knownSet.has(s.key));
+  const spellList = spells.filter((s) => s.level >= 1 && !knownSet.has(s.key));
+  const preparedList = bookSet ? spellList.filter((s) => bookSet.has(s.key)) : spellList;
   const feat = feats.find((f) => f.key === value.feat);
   const grappler = !!feat && feat.name === co.GRAPPLER_FEAT;
   const grapplerAbilities = (co.GRAPPLER_ABILITIES as Ability[] | undefined) ?? ["str", "dex"];
@@ -244,8 +260,8 @@ export default function LevelChoicesForm({
     >
       <div className="mb-4 rounded border border-stone-300 bg-white p-3 text-sm">
         <p>
-          <span className="font-medium">Hit points:</span> +{pending.hp_gain} (average hit die
-          {pending.hp_gain > 0 ? ", plus your Constitution modifier" : ""})
+          <span className="font-medium">Hit points:</span> +{pending.hp_gain}{" "}
+          {hpIncludesCon ? "(average hit die, Constitution modifier included)" : "(average hit die, plus your Constitution modifier)"}
         </p>
         {nothing && <p className="text-stone-600 mt-1">No choices at this level. You gain the class features automatically.</p>}
       </div>
@@ -397,7 +413,7 @@ export default function LevelChoicesForm({
               {pending.new_spells > 0 && (
                 <SpellPick
                   label={`New prepared spells (up to level ${pending.max_spell_level})`}
-                  spells={spellList}
+                  spells={preparedList}
                   count={pending.new_spells}
                   selected={value.new_spells ?? []}
                   onChange={(k) => set({ new_spells: k })}
@@ -422,7 +438,7 @@ export default function LevelChoicesForm({
           {pending.class_options.includes("expertise") && (
             <MultiPick
               label="Expertise"
-              options={Array.from(new Set([...proficient, ...(co.EXPERTISE_EXTRA as string[] | undefined ?? [])]))}
+              options={Array.from(new Set([...proficient, ...((co.EXPERTISE_EXTRA as string[] | undefined) ?? []).filter((x) => !expertiseHas.includes(x))]))}
               count={counts.expertise}
               selected={value.class_options?.expertise ?? []}
               onChange={(expertise) => setOptions({ expertise })}

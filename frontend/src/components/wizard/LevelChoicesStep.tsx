@@ -1,15 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { previewCharacter } from "../../lib/api";
 import LevelChoicesForm, { pendingForLevel } from "../LevelChoicesForm";
-import type { LevelChoices } from "../../types/rules";
+import type { LevelChoices, PreviewResult } from "../../types/rules";
 import type { WizardStepProps } from "../../types/wizard";
 import { StepErrors, StepHeading } from "./ui";
 
+const splitList = (v?: string | null) => (v ?? "").split(",").filter(Boolean);
+
 /** Walks levels 2..N one at a time with the same form the level-up page uses. */
-export default function LevelChoicesStep({ state, update, reference, errors, preview, previewing }: WizardStepProps) {
+export default function LevelChoicesStep({ state, update, reference, errors, preview }: WizardStepProps) {
   const levels = state.levels ?? [];
   const [index, setIndex] = useState(0);
+  const [stepPreview, setStepPreview] = useState<PreviewResult | null>(null);
+  const [stepPreviewing, setStepPreviewing] = useState(false);
   const cls = reference.classes.find((c) => c.key === state.class_key);
   const co = reference.options.class_options ?? {};
+
+  // Preview only the levels up to the one being edited, so later empty levels don't blank the sheet.
+  const cur = Math.min(index, Math.max(levels.length - 1, 0));
+  useEffect(() => {
+    if (levels.length === 0) return;
+    let live = true;
+    setStepPreviewing(true);
+    const t = setTimeout(() => {
+      previewCharacter({ ...state, levels: levels.slice(0, cur + 1) })
+        .then((r) => live && setStepPreview(r))
+        .catch(() => live && setStepPreview(null))
+        .finally(() => live && setStepPreviewing(false));
+    }, 400);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, cur]);
 
   if (levels.length === 0) {
     return (
@@ -55,9 +79,20 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
     ]),
   ).filter((s) => !has.has(s));
 
+  const done = levels.slice(0, i);
+  const spellFields = [
+    ...(l1.cantrips ?? []),
+    ...(l1.prepared_spells ?? []),
+    ...(l1.spellbook ?? []),
+    ...done.flatMap((l) => [...(l.new_cantrips ?? []), ...(l.new_spells ?? []), ...splitList(l.class_options?.other?.spellbook)]),
+  ];
+  const book = [...(l1.spellbook ?? []), ...done.flatMap((l) => splitList(l.class_options?.other?.spellbook))];
+  const usesBook = Boolean((co.SPELLBOOK_PER_LEVEL as Record<string, number> | undefined)?.[cls.name]);
+
   const mine = errors.filter((e) => e.path.startsWith(`levels[${i}]`));
   const otherErrors = (preview?.errors ?? []).filter((e) => e.path.startsWith("levels[") && !e.path.startsWith(`levels[${i}]`));
-  const sheet = preview?.sheet;
+  const sheet = stepPreview?.sheet;
+  const previewing = stepPreviewing;
 
   return (
     <div>
@@ -95,6 +130,9 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
         feats={reference.feats}
         options={reference.options}
         proficient={proficient}
+        expertiseHas={Array.from(has)}
+        known={spellFields}
+        spellbook={usesBook ? book : null}
         scores={sheet ? sheet.scores : undefined}
         errors={mine}
       />
