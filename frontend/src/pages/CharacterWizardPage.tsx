@@ -169,8 +169,8 @@ export default function CharacterWizardPage() {
   if (referenceError) {
     return (
       <div className="max-w-3xl mx-auto" role="alert">
-        <p className="text-red-600 mb-3">{referenceError}</p>
-        <button type="button" onClick={retryReference} className="min-h-11 px-4 rounded border border-stone-400 bg-white">
+        <p className="text-danger mb-3">{referenceError}</p>
+        <button type="button" onClick={retryReference} className="min-h-11 px-4 rounded-lg border border-edge bg-card">
           Try again
         </button>
       </div>
@@ -179,32 +179,33 @@ export default function CharacterWizardPage() {
   if (draftError && !draftLoaded) {
     return (
       <div className="max-w-3xl mx-auto" role="alert">
-        <p className="text-red-600 mb-3">Could not load your draft: {draftError}</p>
-        <button type="button" onClick={() => setDraftAttempt((n) => n + 1)} className="min-h-11 px-4 rounded border border-stone-400 bg-white">
+        <p className="text-danger mb-3">Could not load your draft: {draftError}</p>
+        <button type="button" onClick={() => setDraftAttempt((n) => n + 1)} className="min-h-11 px-4 rounded-lg border border-edge bg-card">
           Try again
         </button>
       </div>
     );
   }
-  if (!reference || !draftLoaded) return <p className="text-stone-500">Loading…</p>;
+  if (!reference || !draftLoaded) return <p className="text-mute">Loading…</p>;
 
   const Step = stepDef.Component;
   const statusText =
     draftStatus === "saving" ? "Saving draft…" : draftStatus === "saved" ? "Draft saved" : draftStatus === "error" ? "Draft not saved" : "";
 
   return (
-    <div className="max-w-3xl mx-auto">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <Link to={`/campaigns/${campaignId}/lobby`} className="text-amber-700 hover:underline text-sm">
+    <div className="max-w-5xl mx-auto">
+      <div className="mb-6 flex items-center justify-between gap-2">
+        <Link to={`/campaigns/${campaignId}/lobby`} className="text-accent hover:underline text-sm">
           ← Lobby
         </Link>
-        <span aria-live="polite" className={`text-xs ${draftStatus === "error" ? "text-red-600" : "text-stone-500"}`}>
+        <span aria-live="polite" className={`text-xs ${draftStatus === "error" ? "text-danger" : "text-mute"}`}>
           {statusText}
         </span>
       </div>
 
-      <nav aria-label="Wizard steps" className="mb-5 overflow-x-auto">
-        <ol className="flex gap-1 min-w-max">
+      <div className="grid gap-6 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-10">
+      <nav aria-label="Wizard steps" className="self-start lg:sticky lg:top-6">
+        <ol className="flex flex-wrap gap-1 lg:flex-col">
           {WIZARD_STEPS.map((s) => {
             const hasErrors = (preview?.errors ?? []).some((e) => stepForPath(e.path) === s.number);
             const current = s.number === stepNumber;
@@ -214,13 +215,14 @@ export default function CharacterWizardPage() {
                   type="button"
                   onClick={() => goToStep(s.number)}
                   aria-current={current ? "step" : undefined}
-                  className={`min-h-11 px-3 rounded text-sm whitespace-nowrap ${
-                    current ? "bg-amber-600 text-white" : "bg-white border border-stone-300 hover:bg-stone-50"
+                  className={`min-h-11 px-3 rounded-lg border text-sm whitespace-nowrap lg:min-h-9 lg:w-full lg:text-left ${
+                    current ? "border-edge bg-raised text-ink" : "border-transparent text-sub hover:bg-raised hover:text-ink"
                   }`}
                 >
-                  {s.number}. {s.title}
+                  <span className={`inline-block w-5 tabular-nums ${current ? "text-accent" : "text-mute"}`}>{s.number}</span>
+                  {s.title}
                   {hasErrors && !current && <span className="sr-only"> (needs attention)</span>}
-                  {hasErrors && !current && <span aria-hidden="true" className="ml-1 text-amber-600">•</span>}
+                  {hasErrors && !current && <span aria-hidden="true" className="ml-1 text-accent">•</span>}
                 </button>
               </li>
             );
@@ -228,10 +230,12 @@ export default function CharacterWizardPage() {
         </ol>
       </nav>
 
+      <div>
+
       {previewError && (
-        <div role="alert" className="mb-3 text-sm text-red-600 flex flex-wrap items-center gap-2">
+        <div role="alert" className="mb-3 text-sm text-danger flex flex-wrap items-center gap-2">
           <span>Could not check your choices: {previewError}</span>
-          <button type="button" onClick={() => setPreviewTick((n) => n + 1)} className="min-h-11 px-3 rounded border border-stone-400 bg-white text-stone-900">
+          <button type="button" onClick={() => setPreviewTick((n) => n + 1)} className="min-h-11 px-3 rounded-lg border border-edge bg-card text-ink">
             Retry
           </button>
         </div>
@@ -256,7 +260,7 @@ export default function CharacterWizardPage() {
           type="button"
           disabled={stepNumber === 1}
           onClick={() => goToStep(stepNumber - 1)}
-          className="min-h-11 px-4 rounded border border-stone-400 bg-white disabled:opacity-40"
+          className="min-h-11 px-4 rounded-lg border border-edge bg-card disabled:opacity-40"
         >
           Back
         </button>
@@ -264,11 +268,13 @@ export default function CharacterWizardPage() {
           <button
             type="button"
             onClick={() => goToStep(stepNumber + 1)}
-            className="min-h-11 px-4 rounded bg-amber-600 text-white hover:bg-amber-700"
+            className="min-h-11 px-4 rounded-lg bg-accent text-on-accent hover:bg-accent-hi"
           >
             Next
           </button>
         )}
+      </div>
+      </div>
       </div>
     </div>
   );

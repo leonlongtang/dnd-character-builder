@@ -24,7 +24,7 @@ const sign = (n: number) => (n >= 0 ? `+${n}` : String(n));
 
 function ErrorList({ errors, goToStep }: { errors: RuleError[]; goToStep: (n: number) => void }) {
   return (
-    <div role="alert" className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">
+    <div role="alert" className="mb-4 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm text-ink">
       <p className="font-medium mb-1">{errors.length} thing{errors.length === 1 ? "" : "s"} to fix before creating</p>
       <ul className="space-y-1">
         {errors.map((e, i) => {
@@ -86,14 +86,14 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
 
   if (created) {
     return (
-      <div role="status" className="rounded border border-green-500 bg-green-50 p-4">
-        <h2 className="text-xl font-semibold text-green-900">{created.sheet?.name ?? created.choices.name} is ready</h2>
-        <p className="text-sm text-green-900 mt-1">The character was created and the draft was cleared.</p>
+      <div role="status" className="rounded-lg border border-ok/50 bg-ok/10 p-4">
+        <h2 className="text-xl font-semibold text-ink">{created.sheet?.name ?? created.choices.name} is ready</h2>
+        <p className="text-sm text-ink mt-1">The character was created and the draft was cleared.</p>
         <div className="flex flex-wrap gap-3 mt-3">
-          <Link to={`/characters/${created.id}`} className="min-h-11 inline-flex items-center px-4 rounded bg-amber-600 text-white hover:bg-amber-700">
+          <Link to={`/characters/${created.id}`} className="min-h-11 inline-flex items-center px-4 rounded-lg bg-accent text-on-accent hover:bg-accent-hi">
             View character
           </Link>
-          <Link to={`/campaigns/${campaignId}/lobby`} className="min-h-11 inline-flex items-center px-4 rounded border border-stone-400 bg-white">
+          <Link to={`/campaigns/${campaignId}/lobby`} className="min-h-11 inline-flex items-center px-4 rounded-lg border border-edge bg-card">
             Back to lobby
           </Link>
         </div>
@@ -105,7 +105,7 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
     <div>
       <StepHeading title="Review" />
       {missing.length > 0 && (
-        <div className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="mb-4 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm text-ink">
           <p className="font-medium mb-1">Not complete yet</p>
           <ul className="space-y-1">
             {missing.map((m) => (
@@ -120,16 +120,16 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
         </div>
       )}
       {allErrors.length > 0 && <ErrorList errors={allErrors} goToStep={goToStep} />}
-      {createError && <p role="alert" className="mb-4 text-sm text-red-600">{createError}</p>}
+      {createError && <p role="alert" className="mb-4 text-sm text-danger">{createError}</p>}
 
       {!sheet ? (
-        <p className="text-stone-600 text-sm mb-4">
+        <p className="text-sub text-sm mb-4">
           {previewing ? "Working out the sheet…" : "The sheet appears here once the choices are complete. Create checks the rest."}
         </p>
       ) : (
-        <div className="rounded border border-stone-300 bg-white p-4 mb-4">
-          <h3 className="text-lg font-semibold">{sheet.name}</h3>
-          <p className="text-sm text-stone-600 mb-3">Level {sheet.level}</p>
+        <div className="rounded-lg border border-line bg-card p-4 mb-4">
+          <h3 className="font-serif text-2xl">{sheet.name}</h3>
+          <p className="text-sm text-sub mb-3">Level {sheet.level}</p>
 
           <dl className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center mb-4">
             {[
@@ -140,8 +140,8 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
               ["Passive Perc.", sheet.passive_perception],
               ["Spell DC", sheet.spellcasting ? sheet.spellcasting.save_dc : "-"],
             ].map(([k, v]) => (
-              <div key={k} className="rounded bg-stone-100 py-2">
-                <dt className="text-xs text-stone-600">{k}</dt>
+              <div key={k} className="rounded-lg bg-raised py-2">
+                <dt className="text-xs text-sub">{k}</dt>
                 <dd className="font-semibold">{v}</dd>
               </div>
             ))}
@@ -149,8 +149,8 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
 
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center mb-4">
             {ABILITY_KEYS.map((a) => (
-              <div key={a} className="rounded border border-stone-300 py-2">
-                <div className="text-xs uppercase text-stone-600">{a}</div>
+              <div key={a} className="rounded-lg border border-line py-2">
+                <div className="text-xs capitalize text-sub">{a}</div>
                 <div className="font-semibold">{sheet.scores[a]}</div>
                 <div className="text-xs">{sign(sheet.modifiers[a])}</div>
               </div>
@@ -162,7 +162,7 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
               <h4 className="font-medium mb-1">Saving throws</h4>
               <ul>
                 {sheet.saves.map((s) => (
-                  <li key={s.ability} className={s.proficient ? "font-medium" : "text-stone-600"}>
+                  <li key={s.ability} className={s.proficient ? "font-medium" : "text-sub"}>
                     {s.proficient ? "● " : "○ "}
                     {s.ability.toUpperCase()} {sign(s.bonus)}
                   </li>
@@ -181,7 +181,7 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
               <h4 className="font-medium mb-1">Skills</h4>
               <ul className="columns-2">
                 {sheet.skills.map((s) => (
-                  <li key={s.name} className={s.proficient ? "font-medium" : "text-stone-600"}>
+                  <li key={s.name} className={s.proficient ? "font-medium" : "text-sub"}>
                     {s.expertise ? "◆ " : s.proficient ? "● " : "○ "}
                     {s.name} {sign(s.bonus)}
                   </li>
@@ -199,7 +199,7 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
               <ul className="space-y-1">
                 {sheet.features.map((f) => (
                   <li key={`${f.name}-${f.level ?? 0}`}>
-                    <span className="font-medium">{f.name}.</span> <span className="text-stone-600">{f.text}</span>
+                    <span className="font-medium">{f.name}.</span> <span className="text-sub">{f.text}</span>
                   </li>
                 ))}
               </ul>
@@ -212,7 +212,7 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
         type="button"
         disabled={!canCreate}
         onClick={create}
-        className="min-h-11 px-5 rounded bg-amber-600 text-white font-medium hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="min-h-11 px-5 rounded-lg bg-accent text-on-accent font-medium hover:bg-accent-hi disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {creating ? "Creating…" : "Create character"}
       </button>

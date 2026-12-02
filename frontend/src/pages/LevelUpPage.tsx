@@ -46,12 +46,12 @@ export default function LevelUpPage() {
   }, [characterId, attempt]);
 
   if (!characterId) return null;
-  if (loading) return <p className="p-4 text-stone-500" role="status">Loading…</p>;
+  if (loading) return <p className="p-4 text-mute" role="status">Loading…</p>;
   if (loadError || !data) {
     return (
       <div className="p-4" role="alert">
-        <p className="text-red-600 mb-3">{loadError ?? "Character not found."}</p>
-        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-11 px-4 rounded border border-stone-400 bg-white">
+        <p className="text-danger mb-3">{loadError ?? "Character not found."}</p>
+        <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-11 px-4 rounded-lg border border-edge bg-card">
           Try again
         </button>
       </div>
@@ -66,9 +66,9 @@ export default function LevelUpPage() {
 
   if (!owner || next === null) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-6">
-        <Link to={back} className="text-sm text-amber-700 hover:underline">← Back</Link>
-        <p className="mt-4 text-stone-700">
+      <div className="mx-auto max-w-3xl">
+        <Link to={back} className="text-sm text-accent hover:underline">← Back</Link>
+        <p className="mt-4 text-sub">
           {!owner ? "Only the character's owner can level it up." : `${name} is already at the maximum level.`}
         </p>
       </div>
@@ -109,9 +109,9 @@ export default function LevelUpPage() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6">
-      <Link to={back} className="text-sm text-amber-700 hover:underline">← Back</Link>
-      <h1 className="mt-2 mb-4 text-2xl font-bold" style={{ fontFamily: "Georgia, serif" }}>
-        Level up {name} to level {next}
+      <Link to={back} className="text-sm text-accent hover:underline">← Back</Link>
+      <h1 className="mt-2 mb-4 text-3xl font-medium">
+        Level up <span className="font-serif">{name}</span> to level {next}
       </h1>
 
       <LevelChoicesForm
@@ -132,18 +132,18 @@ export default function LevelUpPage() {
       />
 
       {saveError && ruleErrors.length === 0 && (
-        <p className="mb-3 text-sm text-red-600" role="alert">{saveError}</p>
+        <p className="mb-3 text-sm text-danger" role="alert">{saveError}</p>
       )}
       <div className="mt-4 flex gap-2">
         <button
           type="button"
           onClick={submit}
           disabled={saving}
-          className="min-h-11 px-4 rounded bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50"
+          className="min-h-11 px-4 rounded-lg bg-accent text-on-accent hover:bg-accent-hi disabled:opacity-50"
         >
           {saving ? "Levelling up…" : `Level up to ${next}`}
         </button>
-        <Link to={back} className="min-h-11 px-4 inline-flex items-center rounded border border-stone-400 bg-white">
+        <Link to={back} className="min-h-11 px-4 inline-flex items-center rounded-lg border border-edge bg-card">
           Cancel
         </Link>
       </div>

@@ -5,7 +5,6 @@ import {
   GraduationCap,
   HandFist,
   HandHeart,
-  Heart,
   Leaf,
   Music,
   Shield,
@@ -15,12 +14,10 @@ import {
   VenetianMask,
   Wand2,
 } from "lucide-react";
+import type { Ability } from "../types/rules";
+import { ABILITY_NAMES } from "../types/wizard";
 
-function cn(...classes: (string | undefined | null | false)[]) {
-  return classes.filter(Boolean).join(" ");
-}
-
-/** Class index (e.g. "barbarian") -> icon for the card header and footer */
+/** Class index (e.g. "barbarian") -> icon for the card header */
 const CLASS_ICONS: Record<string, LucideIcon> = {
   barbarian: Axe,
   bard: Music,
@@ -42,43 +39,14 @@ function getClassIcon(classIndex: string | undefined): LucideIcon {
   return icon ?? Wand2;
 }
 
-interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
-  variant?: "primary" | "secondary" | "warning";
-  children?: React.ReactNode;
-  className?: string;
-}
-
-const Badge = ({ variant = "primary", children, className, ...props }: BadgeProps) => {
-  const variantStyles = {
-    primary: "border-amber-200 bg-amber-100 text-amber-900",
-    secondary: "border-stone-200 bg-stone-100 text-stone-800",
-    warning: "border-amber-300 bg-amber-200/80 text-amber-900",
-  };
+function FeatureList({ features }: { features: CardFeature[] }) {
   return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-semibold",
-        variantStyles[variant],
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-};
-
-function FeatureList({ features, small }: { features: CardFeature[]; small?: boolean }) {
-  return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-3">
       {features.map((f, i) => (
-        <li
-          key={`${f.name}-${i}`}
-          className={cn("text-[#3e2723] leading-relaxed", small ? "text-xs" : "text-sm")}
-          style={{ fontFamily: "Georgia, serif" }}
-        >
-          {f.level != null && <span className="font-semibold text-[#8B4513]">Lv {f.level} · </span>}
-          <span className="font-bold">{f.name}.</span> {firstSentences(f.text)}
+        <li key={`${f.name}-${i}`} className="text-sm leading-relaxed text-sub">
+          <span className="font-medium text-ink">{f.name}</span>
+          {f.level != null && <span className="text-mute"> · level {f.level}</span>}
+          <span className="block">{firstSentences(f.text)}</span>
         </li>
       ))}
     </ul>
@@ -128,144 +96,46 @@ export default function DndClassCard({
   className = "",
 }: DndClassCardProps) {
   const ClassIcon = getClassIcon(classIndex);
+  const saves = (savingThrows ?? []).map((k) => ABILITY_NAMES[k as Ability] ?? k);
+  const meta = [
+    hitDie != null && `Hit die d${hitDie}`,
+    saves.length > 0 && `Saves ${saves.join(", ")}`,
+    isCaster && "Spellcaster",
+  ].filter(Boolean);
 
   return (
-    <div
-      className={cn(
-        "w-full overflow-hidden rounded-lg shadow-xl",
-        "bg-[#f4e8d8]",
-        className
-      )}
-      style={{
-        backgroundImage: `
-          radial-gradient(circle at 20% 30%, rgba(139, 105, 85, 0.05) 1px, transparent 1px),
-          radial-gradient(circle at 70% 60%, rgba(101, 67, 33, 0.03) 1px, transparent 1px),
-          radial-gradient(circle at 40% 80%, rgba(160, 120, 90, 0.04) 1px, transparent 1px)
-        `,
-        backgroundSize: "15px 15px, 20px 20px, 18px 18px",
-      }}
-    >
-      {/* Leather header */}
-      <div
-        className="relative px-4 py-5 sm:px-5 sm:py-6 border-b-4 border-[#654321]"
-        style={{
-          background: `
-            radial-gradient(circle at 20% 30%, rgba(139, 105, 85, 0.3) 1px, transparent 1px),
-            radial-gradient(circle at 70% 60%, rgba(101, 67, 33, 0.2) 1px, transparent 1px),
-            radial-gradient(circle at 40% 80%, rgba(160, 120, 90, 0.25) 1px, transparent 1px),
-            linear-gradient(135deg, #8B4513 0%, #A0522D 25%, #CD853F 50%, #D2691E 75%, #8B4513 100%)
-          `,
-          backgroundSize: "15px 15px, 20px 20px, 18px 18px, 100% 100%",
-          boxShadow: `
-            0 4px 8px rgba(0, 0, 0, 0.3),
-            inset 0 1px 0 rgba(255, 255, 255, 0.1),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.2)
-          `,
-        }}
-      >
-        <div className="absolute top-2 left-4 right-4 h-px bg-[#F5DEB3] opacity-30" />
-        <div className="absolute bottom-2 left-4 right-4 h-px bg-[#654321] opacity-30" />
-
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
-            <ClassIcon className="w-8 h-8 sm:w-9 sm:h-9 text-[#F5DEB3] shrink-0" strokeWidth={2.5} />
-            <h2
-              className="text-2xl sm:text-3xl font-bold text-[#F5DEB3] tracking-wide"
-              style={{
-                textShadow: "2px 2px 4px rgba(0, 0, 0, 0.6)",
-                fontFamily: "Georgia, serif",
-              }}
-            >
-              {name}
-            </h2>
-          </div>
-          {hitDie != null && (
-            <Badge
-              variant="warning"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-bold border-2 shadow-lg shrink-0"
-            >
-              <Heart className="w-3.5 h-3.5" />
-              d{hitDie}
-              {isCaster && <span className="text-[10px] uppercase ml-0.5">Spell</span>}
-            </Badge>
-          )}
+    <div className={`w-full rounded-xl border border-line bg-card p-5 ${className}`}>
+      <div className="border-b border-line pb-4">
+        <div className="flex items-center gap-2">
+          <ClassIcon className="h-[18px] w-[18px] shrink-0 text-mute" strokeWidth={1.5} aria-hidden="true" />
+          <h2 className="font-serif text-2xl">{name}</h2>
         </div>
-
-        {savingThrows && savingThrows.length >= 2 && (
-          <div className="mt-3 flex items-center gap-2 flex-wrap">
-            <span className="text-[#F5DEB3] text-xs font-semibold opacity-80">Saving Throws:</span>
-            <div className="flex gap-1.5 flex-wrap">
-              {savingThrows.map((s) => (
-                <Badge key={s} variant="secondary" className="font-semibold text-[10px] py-0.5 uppercase">
-                  {s}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
+        <p className="mt-1 text-xs text-mute">{meta.join(" · ")}</p>
       </div>
 
-      {/* Parchment body */}
-      <div className="p-4 sm:p-5 space-y-4">
-        {features.length > 0 ? (
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 border-b-2 border-[#8B4513] pb-1.5">
-              <div className="w-1.5 h-1.5 bg-[#8B4513] rotate-45" />
-              <h3
-                className="text-sm font-bold text-[#654321] tracking-wide uppercase"
-                style={{ fontFamily: "Georgia, serif" }}
-              >
-                Features
-              </h3>
-            </div>
+      <div className="space-y-4 pt-4">
+        <section>
+          <h3 className="mb-2 text-sm text-accent">Features</h3>
+          {features.length > 0 ? (
             <FeatureList features={features} />
-          </div>
-        ) : (
-          <p className="text-[#3e2723]/70 text-sm italic" style={{ fontFamily: "Georgia, serif" }}>
-            No features available.
-          </p>
-        )}
+          ) : (
+            <p className="text-sm text-mute">No features available</p>
+          )}
+        </section>
 
         {subclasses.length > 0 && (
-          <div className="space-y-3 pt-3 border-t-2 border-[#8B4513]/40">
-            <div className="flex items-center gap-2 border-b-2 border-[#8B4513]/50 pb-1.5">
-              <div className="w-1.5 h-1.5 bg-[#8B4513] rotate-45" />
-              <h3
-                className="text-xs font-bold text-[#654321] tracking-widest uppercase"
-                style={{ fontFamily: "Georgia, serif" }}
-              >
-                Subclasses
-              </h3>
-            </div>
+          <section className="border-t border-line pt-4">
+            <h3 className="mb-2 text-sm text-accent">Subclasses</h3>
             <ul className="space-y-3">
-              {subclasses.map((sub, idx) => (
-                <li
-                  key={idx}
-                  className="rounded-md border-2 border-[#CD853F]/60 bg-[#fef9ef] p-3 shadow-sm"
-                  style={{
-                    boxShadow: "inset 0 1px 2px rgba(139, 69, 19, 0.06)",
-                  }}
-                >
-                  <span
-                    className="block font-bold text-[#654321] mb-1"
-                    style={{ fontFamily: "Georgia, serif" }}
-                  >
-                    {sub.name}
-                  </span>
-                  <FeatureList features={sub.features} small />
+              {subclasses.map((sub) => (
+                <li key={sub.name} className="rounded-lg bg-raised p-3">
+                  <h4 className="mb-2 font-serif text-lg">{sub.name}</h4>
+                  <FeatureList features={sub.features} />
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
-
-        <div className="flex justify-center pt-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-px bg-[#8B4513]" />
-            <ClassIcon className="w-3.5 h-3.5 text-[#8B4513]" />
-            <div className="w-8 h-px bg-[#8B4513]" />
-          </div>
-        </div>
       </div>
     </div>
   );

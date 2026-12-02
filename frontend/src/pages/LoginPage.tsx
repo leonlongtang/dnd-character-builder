@@ -28,9 +28,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="max-w-sm mx-auto mt-12 p-6 bg-white rounded-lg shadow border border-stone-200">
-      <h1 className="text-xl font-semibold mb-4">Enter your username</h1>
-      <p className="text-stone-600 text-sm mb-4">
+    <div className="max-w-sm mx-auto mt-12 p-6 bg-card rounded-xl border border-line">
+      <h1 className="text-2xl font-medium mb-4">Enter your username</h1>
+      <p className="text-sub text-sm mb-4">
         No password. This identifies you for campaigns and characters.
       </p>
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -39,14 +39,14 @@ export default function LoginPage() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="Username"
-          className="w-full px-3 py-2 border border-stone-300 rounded focus:outline-none focus:ring-2 focus:ring-amber-500"
+          className="w-full px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
           autoFocus
         />
-        {error && <p className="text-red-600 text-sm">{error}</p>}
+        {error && <p className="text-danger text-sm">{error}</p>}
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-2 bg-amber-600 text-white rounded hover:bg-amber-700 disabled:opacity-50"
+          className="w-full py-2 bg-accent text-on-accent rounded-lg hover:bg-accent-hi disabled:opacity-50"
         >
           {loading ? "…" : "Continue"}
         </button>

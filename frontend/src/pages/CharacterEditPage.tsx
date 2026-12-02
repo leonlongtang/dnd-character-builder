@@ -4,7 +4,7 @@ import { fetchCharacter, fetchOptions, updateCharacter } from "../lib/api";
 import type { CharacterView, DndOptions } from "../types/rules";
 
 const inputCls =
-  "w-full rounded border border-stone-300 bg-white px-3 py-2";
+  "w-full rounded-lg border border-line bg-card px-3 py-2";
 
 /** Edits only name, details (alignment, languages, concept) and current HP. Everything else is rule-bound. */
 export default function CharacterEditPage() {
@@ -61,21 +61,21 @@ export default function CharacterEditPage() {
   }
 
   if (!characterId) return null;
-  if (loading) return <p className="text-stone-500" role="status">Loading…</p>;
-  if (error && !character) return <p className="text-red-600" role="alert">{error}</p>;
-  if (!character) return <p className="text-stone-500">Character not found.</p>;
+  if (loading) return <p className="text-mute" role="status">Loading…</p>;
+  if (error && !character) return <p className="text-danger" role="alert">{error}</p>;
+  if (!character) return <p className="text-mute">Character not found.</p>;
 
   const alignments = options?.misc?.ALIGNMENTS ?? [];
   const maxHp = character.sheet?.max_hp;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-3xl">
       <div className="mb-4">
-        <Link to={`/characters/${characterId}`} className="text-sm text-amber-700 hover:underline">
+        <Link to={`/characters/${characterId}`} className="text-sm text-accent hover:underline">
           ← Back to character
         </Link>
       </div>
-      <h1 className="mb-4 text-xl font-semibold">Edit character</h1>
+      <h1 className="mb-4 text-3xl font-medium">Edit character</h1>
 
       <div className="space-y-4">
         <label className="block">
@@ -92,7 +92,7 @@ export default function CharacterEditPage() {
             max={maxHp}
             value={currentHp}
             onChange={(e) => setCurrentHp(parseInt(e.target.value, 10) || 0)}
-            className="w-28 rounded border border-stone-300 bg-white px-3 py-2"
+            className="w-28 rounded-lg border border-line bg-card px-3 py-2"
           />
         </label>
         <label className="block">
@@ -118,20 +118,20 @@ export default function CharacterEditPage() {
         </label>
       </div>
 
-      {error && <p className="mt-4 whitespace-pre-line text-sm text-red-600" role="alert">{error}</p>}
+      {error && <p className="mt-4 whitespace-pre-line text-sm text-danger" role="alert">{error}</p>}
 
       <div className="mt-6 flex gap-3">
         <button
           type="button"
           onClick={handleSave}
           disabled={saving || !name.trim()}
-          className="rounded bg-amber-600 px-4 py-2 text-white hover:bg-amber-700 disabled:opacity-50"
+          className="rounded-lg bg-accent px-4 py-2 text-on-accent hover:bg-accent-hi disabled:opacity-50"
         >
           {saving ? "Saving…" : "Save changes"}
         </button>
         <Link
           to={`/characters/${characterId}`}
-          className="rounded border border-stone-300 px-4 py-2 hover:bg-stone-50"
+          className="rounded-lg border border-line px-4 py-2 hover:bg-raised"
         >
           Cancel
         </Link>

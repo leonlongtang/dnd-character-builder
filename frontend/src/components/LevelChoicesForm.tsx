@@ -261,16 +261,16 @@ export default function LevelChoicesForm({
       aria-label={`Level ${level} choices`}
       className={disabled ? "opacity-60 pointer-events-none" : ""}
     >
-      <div className="mb-4 rounded border border-stone-300 bg-white p-3 text-sm">
+      <div className="mb-4 rounded-lg border border-line bg-card p-3 text-sm">
         <p>
           <span className="font-medium">Hit points:</span> +{pending.hp_gain}{" "}
           {hpIncludesCon ? "(average hit die, Constitution modifier included)" : "(average hit die, plus your Constitution modifier)"}
         </p>
-        {nothing && <p className="text-stone-600 mt-1">No choices at this level. You gain the class features automatically.</p>}
+        {nothing && <p className="text-sub mt-1">No choices at this level. You gain the class features automatically.</p>}
       </div>
 
       {errors.length > 0 && (
-        <div role="alert" className="mb-4 rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="alert" className="mb-4 rounded-lg border border-accent/40 bg-accent-soft p-3 text-sm text-ink">
           <ul className="list-disc pl-5 space-y-0.5">
             {errors.map((e, i) => (
               <li key={`${e.path}-${e.code}-${i}`}>{e.message}</li>
@@ -347,7 +347,7 @@ export default function LevelChoicesForm({
                 options={generalFeats.map((f) => ({ value: f.key, label: f.name }))}
                 hint={<SrdNote />}
               />
-              {feat && <p className="text-sm text-stone-600 mb-3 whitespace-pre-line">{feat.text}</p>}
+              {feat && <p className="text-sm text-sub mb-3 whitespace-pre-line">{feat.text}</p>}
               {grappler && (
                 <SelectField
                   label="Grappler: +1 to"
@@ -371,7 +371,7 @@ export default function LevelChoicesForm({
             hint={<SrdNote />}
           />
           {feats.find((f) => f.key === value.boon) && (
-            <p className="text-sm text-stone-600 mb-3 whitespace-pre-line">{feats.find((f) => f.key === value.boon)?.text}</p>
+            <p className="text-sm text-sub mb-3 whitespace-pre-line">{feats.find((f) => f.key === value.boon)?.text}</p>
           )}
           <SelectField
             label="Boon ability bonus (+1, optional)"
@@ -384,11 +384,11 @@ export default function LevelChoicesForm({
 
       {(pending.new_cantrips > 0 || pending.new_spells > 0 || counts.spellbook > 0) && (
         <Section title="Spells">
-          {spellsLoading && <p className="text-sm text-stone-500" role="status">Loading spells…</p>}
+          {spellsLoading && <p className="text-sm text-mute" role="status">Loading spells…</p>}
           {spellsError && (
-            <div role="alert" className="text-sm text-red-600 mb-2">
+            <div role="alert" className="text-sm text-danger mb-2">
               {spellsError}{" "}
-              <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-11 px-3 rounded border border-stone-400 bg-white text-stone-900">
+              <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-11 px-3 rounded-lg border border-edge bg-card text-ink">
                 Retry
               </button>
             </div>
@@ -466,7 +466,7 @@ export default function LevelChoicesForm({
             />
           )}
           {pending.class_options.some((o) => !["fighting_style", "expertise", "invocations", "metamagic", "spellbook"].includes(o)) && (
-            <p className="text-sm text-stone-600">
+            <p className="text-sm text-sub">
               Also needed: {pending.class_options.filter((o) => !["fighting_style", "expertise", "invocations", "metamagic", "spellbook"].includes(o)).map(label).join(", ")}.
             </p>
           )}

@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { useUser, UserProvider } from "./contexts/UserContext";
 import CampaignsPage from "./pages/CampaignsPage";
 import CharacterDetailPage from "./pages/CharacterDetailPage";
@@ -76,20 +76,23 @@ function AppRoutes() {
   );
 }
 
+const navLink = ({ isActive }: { isActive: boolean }) =>
+  `flex h-9 items-center rounded-lg px-3 text-sm ${isActive ? "bg-raised text-ink" : "text-sub hover:text-ink"}`;
+
 export default function App() {
   return (
-    <div className="min-h-screen bg-stone-100 text-stone-900">
+    <div className="min-h-screen">
       <UserProvider>
         <BrowserRouter>
-          <nav className="border-b border-stone-300 bg-stone-200 px-4 py-2 flex gap-4 items-center">
-            <a href="/campaigns" className="font-medium hover:underline">
+          <nav className="flex h-14 items-center gap-1 border-b border-line bg-side px-4">
+            <NavLink to="/campaigns" className={navLink}>
               Campaigns
-            </a>
-            <a href="/classes" className="text-stone-600 hover:underline text-sm">
+            </NavLink>
+            <NavLink to="/classes" className={navLink}>
               D&D Classes
-            </a>
+            </NavLink>
           </nav>
-          <main className="p-4">
+          <main className="px-4 py-8 sm:px-6">
             <AppRoutes />
           </main>
         </BrowserRouter>

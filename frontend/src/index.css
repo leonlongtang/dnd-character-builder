@@ -1,1 +1,44 @@
 @import "tailwindcss";
+
+/* Night table: graphite surfaces, one candle amber accent, serif only on names. */
+@theme {
+  --color-side: #0f0f10;
+  --color-page: #141415;
+  --color-card: #19191b;
+  --color-raised: #232325;
+  --color-line: rgb(237 237 237 / 0.1);
+  --color-edge: rgb(237 237 237 / 0.24);
+  --color-ink: #ededed;
+  --color-sub: #b4b4b9;
+  --color-mute: #909096;
+  --color-accent: #e0a458;
+  --color-accent-hi: #ecb972;
+  --color-accent-soft: #2a2218;
+  --color-on-accent: #1a1206;
+  --color-danger: #f08a8d;
+  --color-ok: #4cc38a;
+  --font-serif: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    accent-color: var(--color-accent);
+  }
+  body {
+    background: var(--color-page);
+    color: var(--color-ink);
+  }
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    background: var(--color-card);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}

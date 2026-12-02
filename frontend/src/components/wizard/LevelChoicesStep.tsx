@@ -39,7 +39,7 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
     return (
       <div>
         <StepHeading title="Level choices">Only needed when the starting level is above 1.</StepHeading>
-        <p className="text-stone-600">Set a starting level above 1 in the Class step to choose for each level.</p>
+        <p className="text-sub">Set a starting level above 1 in the Class step to choose for each level.</p>
       </div>
     );
   }
@@ -47,7 +47,7 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
     return (
       <div>
         <StepHeading title="Level choices" />
-        <p className="text-stone-600">Choose a class first.</p>
+        <p className="text-sub">Choose a class first.</p>
       </div>
     );
   }
@@ -103,18 +103,18 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
           type="button"
           disabled={i === 0}
           onClick={() => setIndex(i - 1)}
-          className="min-h-11 px-3 rounded border border-stone-400 bg-white disabled:opacity-40"
+          className="min-h-11 px-3 rounded-lg border border-edge bg-card disabled:opacity-40"
         >
           Previous level
         </button>
         <h3 className="text-lg font-semibold" aria-live="polite">
-          Level {level} <span className="text-sm text-stone-500 font-normal">({i + 1} of {levels.length})</span>
+          Level {level} <span className="text-sm text-mute font-normal">({i + 1} of {levels.length})</span>
         </h3>
         <button
           type="button"
           disabled={i === levels.length - 1}
           onClick={() => setIndex(i + 1)}
-          className="min-h-11 px-3 rounded border border-stone-400 bg-white disabled:opacity-40"
+          className="min-h-11 px-3 rounded-lg border border-edge bg-card disabled:opacity-40"
         >
           Next level
         </button>
@@ -136,7 +136,7 @@ export default function LevelChoicesStep({ state, update, reference, errors, pre
         errors={mine}
       />
 
-      <p className="mt-3 text-sm text-stone-600" aria-live="polite">
+      <p className="mt-3 text-sm text-sub" aria-live="polite">
         {previewing
           ? "Checking…"
           : sheet

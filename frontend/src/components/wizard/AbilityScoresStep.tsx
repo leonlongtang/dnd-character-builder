@@ -7,7 +7,7 @@ const POINT_BUY_COST: Record<number, number> = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4
 const DEFAULT_ARRAY = [15, 14, 13, 12, 10, 8];
 
 const btn =
-  "min-h-11 min-w-11 px-3 rounded border border-stone-400 bg-white hover:bg-stone-100 disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600";
+  "min-h-11 min-w-11 px-3 rounded-lg border border-edge bg-card hover:bg-raised disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export default function AbilityScoresStep({ state, update, reference, errors, preview }: WizardStepProps) {
   const co = reference.options.class_options ?? {};
@@ -89,7 +89,7 @@ export default function AbilityScoresStep({ state, update, reference, errors, pr
           {method === "point_buy" && (
             <p className="mb-2 text-sm" aria-live="polite">
               Points spent: <strong>{spent}</strong> of {budget}{" "}
-              <span className={remaining < 0 ? "text-red-700 font-medium" : "text-stone-600"}>({remaining} left)</span>
+              <span className={remaining < 0 ? "text-danger font-medium" : "text-sub"}>({remaining} left)</span>
             </p>
           )}
           <ul className="space-y-2">
@@ -101,7 +101,7 @@ export default function AbilityScoresStep({ state, update, reference, errors, pr
                     aria-label={`${ABILITY_NAMES[a]} score`}
                     value={base[a] ?? ""}
                     onChange={(e) => setScore(a, e.target.value ? Number(e.target.value) : null)}
-                    className="min-h-11 min-w-24 border border-stone-400 rounded px-2 bg-white"
+                    className="min-h-11 min-w-24 border border-edge rounded-lg px-2 bg-card"
                   >
                     <option value="">Choose…</option>
                     {[...new Set(array)].sort((x, y) => y - x).map((v) => (
@@ -127,7 +127,7 @@ export default function AbilityScoresStep({ state, update, reference, errors, pr
       <section aria-label="Background bonus" className="mb-5">
         <h3 className="font-medium mb-1">Background bonus{bg ? ` (${bg.name})` : ""}</h3>
         {!bg ? (
-          <p className="text-sm text-stone-600">Choose a background first (step 2) to set its bonus.</p>
+          <p className="text-sm text-sub">Choose a background first (step 2) to set its bonus.</p>
         ) : (
           <>
             <div className="grid sm:grid-cols-2 gap-2 mb-3" role="group" aria-label="Bonus shape">
@@ -142,7 +142,7 @@ export default function AbilityScoresStep({ state, update, reference, errors, pr
                     <select
                       value={bonusKeys.find((k) => bonus[k] === (slot === "plus2" ? 2 : 1)) ?? ""}
                       onChange={(e) => e.target.value && setBonusAbility(slot, e.target.value as Ability)}
-                      className="min-h-11 min-w-40 border border-stone-400 rounded px-2 bg-white"
+                      className="min-h-11 min-w-40 border border-edge rounded-lg px-2 bg-card"
                     >
                       {bg.abilities.map((a) => <option key={a} value={a}>{ABILITY_NAMES[a]}</option>)}
                     </select>
@@ -151,7 +151,7 @@ export default function AbilityScoresStep({ state, update, reference, errors, pr
               </div>
             )}
             {bonusMode === "111" && (
-              <p className="text-sm text-stone-600">+1 to {bg.abilities.map((a) => ABILITY_NAMES[a]).join(", ")}.</p>
+              <p className="text-sm text-sub">+1 to {bg.abilities.map((a) => ABILITY_NAMES[a]).join(", ")}.</p>
             )}
           </>
         )}
@@ -163,10 +163,10 @@ export default function AbilityScoresStep({ state, update, reference, errors, pr
           {ABILITY_KEYS.map((a) => {
             const f = sheetScore(a) ?? final(a);
             return (
-              <li key={a} className="rounded border border-stone-300 bg-white p-2">
-                <span className="block text-xs text-stone-600">{ABILITY_NAMES[a].slice(0, 3).toUpperCase()}</span>
+              <li key={a} className="rounded-lg border border-line bg-card p-2">
+                <span className="block text-xs text-sub">{ABILITY_NAMES[a].slice(0, 3).toUpperCase()}</span>
                 <span className="block text-lg font-semibold tabular-nums">{f ?? "–"}</span>
-                {f !== null && bonus[a] ? <span className="block text-xs text-stone-600">{base[a]} +{bonus[a]}</span> : null}
+                {f !== null && bonus[a] ? <span className="block text-xs text-sub">{base[a]} +{bonus[a]}</span> : null}
               </li>
             );
           })}

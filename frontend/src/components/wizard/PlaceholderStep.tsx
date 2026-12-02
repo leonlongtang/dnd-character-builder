@@ -18,14 +18,14 @@ export default function PlaceholderStep({
     <div>
       <StepHeading title={title} />
       <StepErrors errors={errors} />
-      <div className="rounded border border-dashed border-stone-400 bg-white p-4 text-sm text-stone-600">
-        <p className="font-medium text-stone-800">Not built yet</p>
+      <div className="rounded-lg border border-dashed border-edge bg-card p-4 text-sm text-sub">
+        <p className="font-medium text-ink">Not built yet</p>
         <p className="mt-1">{children ?? "This step arrives in a later ticket."}</p>
         {onTempDefaults && (
           <button
             type="button"
             onClick={onTempDefaults}
-            className="mt-3 min-h-11 px-3 rounded border border-stone-400 bg-stone-100 hover:bg-stone-200"
+            className="mt-3 min-h-11 px-3 rounded-lg border border-edge bg-raised hover:bg-raised"
           >
             Fill temporary defaults
           </button>

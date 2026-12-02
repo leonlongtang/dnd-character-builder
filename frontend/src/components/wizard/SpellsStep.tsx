@@ -44,7 +44,7 @@ function SpellPick({
   return (
     <fieldset className="mb-5">
       <legend className="text-sm font-medium mb-1">
-        {label} <span className="text-stone-500 font-normal">({selected.length} of {count})</span>
+        {label} <span className="text-mute font-normal">({selected.length} of {count})</span>
       </legend>
       <input
         type="search"
@@ -52,17 +52,17 @@ function SpellPick({
         placeholder="Filter by name"
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        className="w-full sm:w-64 min-h-11 border border-stone-400 rounded px-2 mb-2 bg-white"
+        className="w-full sm:w-64 min-h-11 border border-edge rounded-lg px-2 mb-2 bg-card"
       />
       <div className="flex flex-wrap gap-2 max-h-72 overflow-y-auto">
-        {shown.length === 0 && <p className="text-sm text-stone-500">No spells match.</p>}
+        {shown.length === 0 && <p className="text-sm text-mute">No spells match.</p>}
         {shown.map((s) => {
           const on = selected.includes(s.key);
           return (
             <label
               key={s.key}
-              className={`inline-flex items-center gap-2 min-h-11 px-3 rounded border cursor-pointer ${
-                on ? "border-amber-600 bg-amber-50" : "border-stone-300 bg-white"
+              className={`inline-flex items-center gap-2 min-h-11 px-3 rounded-lg border cursor-pointer ${
+                on ? "border-accent bg-accent-soft" : "border-line bg-card"
               } ${!on && full ? "opacity-50 cursor-not-allowed" : ""}`}
             >
               <input
@@ -73,7 +73,7 @@ function SpellPick({
               />
               <span className="text-sm">
                 {s.name}
-                {s.school && <span className="text-xs text-stone-500"> · {s.school}</span>}
+                {s.school && <span className="text-xs text-mute"> · {s.school}</span>}
               </span>
             </label>
           );
@@ -123,7 +123,7 @@ export default function SpellsStep({ state, update, reference, errors, preview }
     return (
       <div>
         <StepHeading title="Spells" />
-        <p className="text-stone-600">Choose a class first.</p>
+        <p className="text-sub">Choose a class first.</p>
       </div>
     );
   }
@@ -131,7 +131,7 @@ export default function SpellsStep({ state, update, reference, errors, preview }
     return (
       <div>
         <StepHeading title="Spells" />
-        <p className="text-stone-600">{cls.name} has no spells to choose at level 1. Continue to the next step.</p>
+        <p className="text-sub">{cls.name} has no spells to choose at level 1. Continue to the next step.</p>
       </div>
     );
   }
@@ -150,14 +150,14 @@ export default function SpellsStep({ state, update, reference, errors, preview }
       <StepErrors errors={allErrors} />
 
       {casts && error && (
-        <div role="alert" className="mb-4 text-sm text-red-600 flex flex-wrap items-center gap-2">
+        <div role="alert" className="mb-4 text-sm text-danger flex flex-wrap items-center gap-2">
           <span>Could not load spells: {error}</span>
-          <button type="button" onClick={retry} className="min-h-11 px-3 rounded border border-stone-400 bg-white text-stone-900">
+          <button type="button" onClick={retry} className="min-h-11 px-3 rounded-lg border border-edge bg-card text-ink">
             Retry
           </button>
         </div>
       )}
-      {casts && !error && spells === null && <p className="text-stone-500 mb-4">Loading spells…</p>}
+      {casts && !error && spells === null && <p className="text-mute mb-4">Loading spells…</p>}
 
       {casts && spells && (
         <>
@@ -169,7 +169,7 @@ export default function SpellsStep({ state, update, reference, errors, preview }
           )}
           {preparedCount > 0 &&
             (bookCount > 0 && book.length === 0 ? (
-              <p className="text-sm text-stone-600 mb-5">Fill your spellbook first, then prepare spells from it.</p>
+              <p className="text-sm text-sub mb-5">Fill your spellbook first, then prepare spells from it.</p>
             ) : (
               <SpellPick
                 label="Prepared spells"

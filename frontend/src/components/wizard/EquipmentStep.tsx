@@ -17,7 +17,7 @@ function OptionGroup({
     <fieldset className="mb-5">
       <legend className="font-medium mb-2">{legend}</legend>
       {options.length === 0 ? (
-        <p className="text-sm text-stone-600">No equipment options are listed.</p>
+        <p className="text-sm text-sub">No equipment options are listed.</p>
       ) : (
         <div className="grid gap-2">
           {options.map((o) => (
@@ -42,7 +42,7 @@ export default function EquipmentStep({ state, update, reference, errors }: Wiza
       <StepHeading title="Equipment">Choose a starting equipment option for your class and your background.</StepHeading>
       <StepErrors errors={errors} />
       {!cls || !bg ? (
-        <p className="text-sm text-stone-600">Choose a class (step 1) and a background (step 2) first.</p>
+        <p className="text-sm text-sub">Choose a class (step 1) and a background (step 2) first.</p>
       ) : (
         <>
           <OptionGroup legend={`${cls.name} equipment`} options={cls.equipment_options} value={l1.class_equipment}

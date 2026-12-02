@@ -38,7 +38,7 @@ export default function SpeciesStep({ state, update, reference, errors }: Wizard
       </div>
 
       {sp && (
-        <section className="rounded border border-stone-300 bg-white p-3">
+        <section className="rounded-lg border border-line bg-card p-3">
           <h3 className="font-medium mb-2">{sp.name}</h3>
 
           {field && (
@@ -47,7 +47,7 @@ export default function SpeciesStep({ state, update, reference, errors }: Wizard
               value={chosen}
               onChange={(v) => setChoices({ [field]: v } as typeof choices)}
               options={Object.entries(table).map(([k, e]) => ({ value: k, label: e.name }))}
-              hint={chosenEntry && <p className="text-xs text-stone-600 mt-1">{chosenEntry.text}</p>}
+              hint={chosenEntry && <p className="text-xs text-sub mt-1">{chosenEntry.text}</p>}
             />
           )}
 
@@ -73,7 +73,7 @@ export default function SpeciesStep({ state, update, reference, errors }: Wizard
                 value={choices.skill}
                 onChange={(v) => setChoices({ skill: v })}
                 options={SKILL_NAMES.map((s) => ({ value: s, label: s }))}
-                hint={so.HUMAN_SKILLFUL && <p className="text-xs text-stone-600 mt-1">{so.HUMAN_SKILLFUL}</p>}
+                hint={so.HUMAN_SKILLFUL && <p className="text-xs text-sub mt-1">{so.HUMAN_SKILLFUL}</p>}
               />
               <SelectField
                 label="Versatile: origin feat"
@@ -82,7 +82,7 @@ export default function SpeciesStep({ state, update, reference, errors }: Wizard
                 options={feats.filter((f) => f.type === "origin").map((f) => ({ value: f.key, label: f.name }))}
                 hint={
                   <>
-                    {so.HUMAN_VERSATILE && <p className="text-xs text-stone-600 mt-1">{so.HUMAN_VERSATILE}</p>}
+                    {so.HUMAN_VERSATILE && <p className="text-xs text-sub mt-1">{so.HUMAN_VERSATILE}</p>}
                     <SrdNote />
                   </>
                 }
@@ -96,7 +96,7 @@ export default function SpeciesStep({ state, update, reference, errors }: Wizard
               <ul className="space-y-2 mt-1">
                 {sp.traits.map((t) => (
                   <li key={t.name}>
-                    <span className="font-medium">{t.name}.</span> <span className="text-stone-600">{t.text}</span>
+                    <span className="font-medium">{t.name}.</span> <span className="text-sub">{t.text}</span>
                   </li>
                 ))}
               </ul>

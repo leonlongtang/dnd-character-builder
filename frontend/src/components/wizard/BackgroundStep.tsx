@@ -68,9 +68,9 @@ export default function BackgroundStep({ state, update, reference, errors }: Wiz
       </div>
 
       {bg && feat && (
-        <section className="rounded border border-stone-300 bg-white p-3">
+        <section className="rounded-lg border border-line bg-card p-3">
           <h3 className="font-medium">Origin feat: {feat.name}</h3>
-          {feat.text && <p className="text-sm text-stone-600 mt-1 mb-3">{feat.text}</p>}
+          {feat.text && <p className="text-sm text-sub mt-1 mb-3">{feat.text}</p>}
           <SrdNote />
 
           {isMagicInitiate && (
@@ -81,8 +81,8 @@ export default function BackgroundStep({ state, update, reference, errors }: Wiz
                 onChange={(v) => setL1({ ...choices, spell_list: v, cantrips: [], spell: null })}
                 options={(co.MAGIC_INITIATE_LISTS ?? []).map((k) => ({ value: k, label: listName(k) }))}
               />
-              {spellsError && <p role="alert" className="text-sm text-red-600 mb-2">{spellsError}</p>}
-              {spellsLoading && <p className="text-sm text-stone-500 mb-2">Loading spells…</p>}
+              {spellsError && <p role="alert" className="text-sm text-danger mb-2">{spellsError}</p>}
+              {spellsLoading && <p className="text-sm text-mute mb-2">Loading spells…</p>}
               {spellList && !spellsLoading && !spellsError && (
                 <>
                   <MultiPick

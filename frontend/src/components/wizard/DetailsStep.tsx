@@ -25,7 +25,7 @@ export default function DetailsStep({ state, update, reference, errors }: Wizard
           value={state.name ?? ""}
           onChange={(e) => update({ name: e.target.value })}
           maxLength={80}
-          className="w-full sm:w-80 min-h-11 border border-stone-400 rounded px-2 bg-white"
+          className="w-full sm:w-80 min-h-11 border border-edge rounded-lg px-2 bg-card"
         />
       </label>
 
@@ -52,7 +52,7 @@ export default function DetailsStep({ state, update, reference, errors }: Wizard
           onChange={(e) => setDetails({ concept: e.target.value })}
           rows={3}
           maxLength={500}
-          className="w-full sm:w-96 border border-stone-400 rounded px-2 py-1 bg-white"
+          className="w-full sm:w-96 border border-edge rounded-lg px-2 py-1 bg-card"
         />
       </label>
     </div>
