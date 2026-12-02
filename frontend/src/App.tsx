@@ -6,6 +6,7 @@ import CharacterEditPage from "./pages/CharacterEditPage";
 import CharacterWizardPage from "./pages/CharacterWizardPage";
 import ClassesPage from "./pages/ClassesPage";
 import LoginPage from "./pages/LoginPage";
+import LevelUpPage from "./pages/LevelUpPage";
 import LobbyPage from "./pages/LobbyPage";
 import MethodSelectPage from "./pages/MethodSelectPage";
 
@@ -57,6 +58,14 @@ function AppRoutes() {
         element={
           <RequireUser>
             <CharacterEditPage />
+          </RequireUser>
+        }
+      />
+      <Route
+        path="/characters/:characterId/level-up"
+        element={
+          <RequireUser>
+            <LevelUpPage />
           </RequireUser>
         }
       />
