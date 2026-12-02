@@ -1,16 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import {
-  getCampaign,
-  getCampaignCharacters,
-  type Campaign,
-  type CharacterSummary,
-} from "../lib/api";
+import { fetchCharacterList, fetchClasses, fetchSpecies, getCampaign, type Campaign } from "../lib/api";
+import { nameLookup } from "../lib/characterSheet";
+import type { CharacterView } from "../types/rules";
 
 export default function LobbyPage() {
   const { campaignId } = useParams<{ campaignId: string }>();
   const [campaign, setCampaign] = useState<Campaign | null>(null);
-  const [characters, setCharacters] = useState<CharacterSummary[]>([]);
+  const [characters, setCharacters] = useState<CharacterView[]>([]);
+  const [clsName, setClsName] = useState<(k: string | null | undefined) => string>(() => () => "");
+  const [speciesName, setSpeciesName] = useState<(k: string | null | undefined) => string>(() => () => "");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -19,11 +18,15 @@ export default function LobbyPage() {
     setLoading(true);
     Promise.all([
       getCampaign(campaignId),
-      getCampaignCharacters(campaignId),
+      fetchCharacterList(campaignId),
+      fetchClasses(),
+      fetchSpecies(),
     ])
-      .then(([c, ch]) => {
+      .then(([c, ch, classes, species]) => {
         setCampaign(c);
         setCharacters(ch);
+        setClsName(() => nameLookup(classes.flatMap((x) => [x, ...(x.subclasses ?? [])])));
+        setSpeciesName(() => nameLookup(species));
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Failed to load"))
       .finally(() => setLoading(false));
@@ -70,9 +73,9 @@ export default function LobbyPage() {
                   to={`/characters/${ch.id}`}
                   className="block p-3 bg-white border border-stone-200 rounded hover:bg-stone-50"
                 >
-                  <span className="font-medium">{ch.name}</span>
+                  <span className="font-medium">{ch.sheet?.name ?? ch.choices.name}</span>
                   <span className="ml-2 text-stone-500 text-sm">
-                    {ch.race_index} {ch.class_index} {ch.level}
+                    {speciesName(ch.choices.species_key)} {clsName(ch.choices.class_key)} {ch.sheet?.level ?? ch.choices.levels.length + 1}
                   </span>
                 </Link>
               </li>
