@@ -165,12 +165,7 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
     def names(keys: list[str], field_: str) -> list[str]:
         return [ref.get("spells", k, f"level_1_choices.{field_}").name for k in keys]
 
-    book_keys = list(ch.spellbook)
-    cantrip_keys, prepared_keys = list(ch.cantrips), list(ch.prepared_spells)
-    for lv in levels:
-        cantrip_keys += lv.new_cantrips
-        prepared_keys += lv.new_spells
-        book_keys += [k for k in lv.class_options.other.get(T.OTHER_SPELLBOOK, "").split(",") if k]
+    cantrip_keys, prepared_keys, book_keys = class_spell_keys(character)
     cantrips = names(cantrip_keys, "cantrips")
     prepared = names(prepared_keys, "prepared_spells")
     spellbook = names(book_keys, "spellbook")
@@ -221,8 +216,38 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
         prepared=prepared,
         spellbook=spellbook,
         spellcasting=spellcasting,
+        has_spells=bool(
+            cantrip_keys or prepared_keys or book_keys or magic_initiate_spell_keys(character)
+            or species_spell_keys(species.name, character, level)
+        ),
         equipment=equipment,
     )
+
+
+def class_spell_keys(character: CharacterChoices) -> tuple[list[str], list[str], list[str]]:
+    """(cantrips, prepared, spellbook) spell keys from level-1 choices and every level-up."""
+    ch = character.level_1_choices
+    cantrips, prepared, book = list(ch.cantrips), list(ch.prepared_spells), list(ch.spellbook)
+    for lv in character.levels:
+        cantrips += lv.new_cantrips
+        prepared += lv.new_spells
+        book += [k for k in lv.class_options.other.get(T.OTHER_SPELLBOOK, "").split(",") if k]
+    return cantrips, prepared, book
+
+
+def magic_initiate_spell_keys(character: CharacterChoices) -> list[str]:
+    """Spells stored with the background's origin feat choices (a Human's Versatile feat stores none)."""
+    oc = character.level_1_choices.origin_feat_choices
+    return [*oc.cantrips, *([oc.spell] if oc.spell else [])]
+
+
+def species_spell_keys(species_name: str, character: CharacterChoices, level: int) -> list[str]:
+    """Species-granted spell keys unlocked at ``level``."""
+    if species_name not in SPECIES_OPTIONS:
+        return []
+    field_, options = SPECIES_OPTIONS[species_name]
+    opt = options.get(getattr(character.species_choices, field_) or "")
+    return [k for k, unlock in opt.spell_keys if unlock <= level] if opt else []
 
 
 def _species_features(species: RefSpecies, character: CharacterChoices) -> list[FeatureText]:

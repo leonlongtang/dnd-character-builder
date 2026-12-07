@@ -560,7 +560,7 @@ class Sheet(_Model):
     Example: ``{"name": "Aria", "level": 1, "scores": {"int": 17}, "modifiers": {"int": 3},
     "proficiency_bonus": 2, "initiative": 2, "passive_perception": 11, "max_hp": 8, "current_hp": 8,
     "ac": 12, "speed": 30, "saves": [], "skills": [], "tools": [], "feats": [], "features": [], "spell_slots": [2],
-    "cantrips": [], "prepared": [], "spellbook": [], "spellcasting": null, "equipment": ["Quarterstaff"]}``
+    "cantrips": [], "prepared": [], "spellbook": [], "spellcasting": null, "has_spells": false, "equipment": ["Quarterstaff"]}``
     """
 
     name: str
@@ -584,7 +584,49 @@ class Sheet(_Model):
     prepared: list[str] = Field(default_factory=list)
     spellbook: list[str] = Field(default_factory=list)
     spellcasting: SpellSaveInfo | None = None
+    has_spells: bool = False  # any spell from class, Magic Initiate or species
     equipment: list[str] = Field(default_factory=list)
+
+
+SpellSource = Literal["class", "magic_initiate", "species"]
+
+
+class SpellEntry(_Model):
+    """One spell a character can cast, merged across sources. Reference fields are null without a usable row.
+
+    Example: ``{"key": "srd-2024_shield", "name": "Shield", "level": 1, "school": "Abjuration",
+    "sources": ["class", "magic_initiate"], "prepared": true, "desc": "...", "casting_time": "reaction"}``
+    """
+
+    key: str
+    name: str | None = None
+    level: int | None = None
+    school: str | None = None
+    sources: list[SpellSource]
+    prepared: bool
+    desc: str | None = None
+    higher_level: str | None = None
+    casting_time: str | None = None
+    range_text: str | None = None
+    verbal: bool | None = None
+    somatic: bool | None = None
+    material: bool | None = None
+    material_specified: str | None = None
+    duration: str | None = None
+    concentration: bool | None = None
+    ritual: bool | None = None
+
+
+class SpellsPage(_Model):
+    """``GET /characters/{id}/spells``: header numbers from the derived sheet plus every spell.
+
+    Example: ``{"spellcasting": {"ability": "int", "save_dc": 13, "attack_bonus": 5}, "slots": [2],
+    "spells": [{"key": "srd-2024_light", "name": "Light", "sources": ["class"], "prepared": true, ...}]}``
+    """
+
+    spellcasting: SpellSaveInfo | None = None
+    slots: list[int] = Field(default_factory=list)
+    spells: list[SpellEntry] = Field(default_factory=list)
 
 
 class RuleError(_Model):
