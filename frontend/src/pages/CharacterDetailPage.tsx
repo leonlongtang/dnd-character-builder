@@ -269,6 +269,9 @@ export default function CharacterDetailPage() {
 
           <Section title="Equipment">
             <TextList items={sheet.equipment} />
+            <Link to={`/characters/${characterId}/equipment`} className="mt-3 inline-block text-sm text-accent hover:underline">
+              View equipment →
+            </Link>
           </Section>
           </div>
         </div>

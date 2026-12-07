@@ -315,3 +315,47 @@ export interface CharacterView {
   sheet: Sheet | null;
   pending: PendingChoices;
 }
+
+/** Weapon property with its rules text; `type` is "Mastery" for mastery properties. */
+export interface ItemProperty {
+  name: string;
+  type: string | null;
+  desc: string;
+  detail: string | null;
+}
+
+export interface WeaponStats {
+  damage_dice: string;
+  damage_type: string;
+  kind: "simple" | "martial";
+  range_normal: number | null;
+  range_long: number | null;
+  properties: ItemProperty[];
+}
+
+export interface ArmorStats {
+  ac_base: number;
+  ac_add_dexmod: boolean;
+  ac_cap_dexmod: number | null;
+  is_shield: boolean;
+}
+
+/** One row of GET /characters/{id}/equipment. Reference fields are null when the SRD has no item. */
+export interface EquipmentItem {
+  name: string;
+  quantity: number;
+  source: "class" | "background";
+  pack: string | null;
+  key: string | null;
+  desc: string | null;
+  category: string | null;
+  cost_gp: number | null;
+  weight_lb: number | null;
+  weapon: WeaponStats | null;
+  armor: ArmorStats | null;
+}
+
+export interface Equipment {
+  gold: number;
+  items: EquipmentItem[];
+}
