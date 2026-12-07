@@ -38,10 +38,11 @@ async def load_ref(session: AsyncSession) -> Ref:
         (models.RefSpecies, "species", c.RefSpecies),
         (models.RefBackground, "backgrounds", c.RefBackground),
         (models.RefFeat, "feats", c.RefFeat),
-        (models.RefSpell, "spells", c.RefSpell),
     ):
         rows = (await session.scalars(select(table))).all()
         setattr(ref, attr, {r.key: model.model_validate(r.data) for r in rows})
+    spell_rows = (await session.scalars(select(models.RefSpell))).all()
+    ref.spells = {r.key: c.spell_from_row(r.data) for r in spell_rows}
     item_rows = (await session.scalars(select(models.RefItem))).all()
     ref.armor = {a.key: a for a in (c.armor_from_row(r.data) for r in item_rows) if a}
     rows = (await session.scalars(select(models.RefClass))).all()

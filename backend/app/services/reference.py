@@ -86,7 +86,7 @@ async def list_spells(
         entry = await session.get(models.RefClassSpells, class_key)
         allowed = set(entry.spell_keys) if entry else set()
         rows = [r for r in rows if r.key in allowed]
-    spells = [_validate(contracts.RefSpell, r) for r in rows]
+    spells = [contracts.spell_from_row(r.data).model_dump() for r in rows]
     spells = [s for s in spells if max_level is None or s["level"] <= max_level]
     return sorted(spells, key=lambda s: (s["level"], s["name"]))
 

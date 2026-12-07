@@ -28,7 +28,7 @@ from app.services.rules.contracts import (
     RefFeat,
     RefItem,
     RefSpecies,
-    RefSpell,
+    RefSpellDetail,
     SkillChoice,
     SpellSlotRow,
     WeaponStats,
@@ -471,16 +471,27 @@ def parse_feat(record: dict) -> RefFeat:
 
 
 @_guarded
-def parse_spell(record: dict) -> RefSpell:
+def parse_spell(record: dict) -> RefSpellDetail:
     key = record["key"]
     school = record["school"]
     name = school.get("name") or school["key"].capitalize()
-    return RefSpell(
+    return RefSpellDetail(
         key=key,
         name=record["name"],
         level=record["level"],
         school=name,
         class_keys=sorted(c["key"] for c in record["classes"]),
+        desc=record.get("desc") or None,
+        higher_level=record.get("higher_level") or None,
+        casting_time=record.get("casting_time") or None,
+        range_text=record.get("range_text") or None,
+        verbal=bool(record.get("verbal")),
+        somatic=bool(record.get("somatic")),
+        material=bool(record.get("material")),
+        material_specified=record.get("material_specified") or None,
+        duration=record.get("duration") or None,
+        concentration=bool(record.get("concentration")),
+        ritual=bool(record.get("ritual")),
     )
 
 

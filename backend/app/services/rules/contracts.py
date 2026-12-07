@@ -167,6 +167,36 @@ class RefSpell(_Model):
     class_keys: list[str] = Field(default_factory=list)
 
 
+class RefSpellDetail(RefSpell):
+    """Full spell card as seeded into ``ref_spells.data``; ``RefSpell`` is its slim subset.
+
+    Example: ``{"key": "srd-2024_fireball", "name": "Fireball", "level": 3, "school": "Evocation",
+    "class_keys": [], "desc": "...", "casting_time": "action", "range_text": "150 feet", "verbal": true,
+    "somatic": true, "material": true, "material_specified": "a ball of bat guano and sulfur",
+    "duration": "instantaneous", "concentration": false, "ritual": false}``
+    """
+
+    desc: str | None = None
+    higher_level: str | None = None
+    casting_time: str | None = None
+    range_text: str | None = None
+    verbal: bool = False
+    somatic: bool = False
+    material: bool = False
+    material_specified: str | None = None
+    duration: str | None = None
+    concentration: bool = False
+    ritual: bool = False
+
+    def slim(self) -> RefSpell:
+        return RefSpell(key=self.key, name=self.name, level=self.level, school=self.school, class_keys=self.class_keys)
+
+
+def spell_from_row(data: dict) -> RefSpell:
+    """Slim spell from a ``ref_spells`` row, old slim or new detail shape."""
+    return RefSpellDetail.model_validate(data).slim()
+
+
 class RefArmor(_Model):
     """Parsed armor from ``items/`` (structured AC fields).
 
