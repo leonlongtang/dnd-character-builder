@@ -114,3 +114,23 @@ async def test_options_reads_tables_when_present(client, monkeypatch):
     monkeypatch.setattr(reference.importlib, "import_module", lambda n: type("M", (), {"ALIGNMENTS": ["LG"], "_x": 1}))
     r = await client.get("/dnd/options")
     assert r.json()["data"] == {"contracts": {"ALIGNMENTS": ["LG"]}}
+
+
+async def test_spell_details_full_text_sorted_and_skips_invalid(client, session_factory):
+    async with session_factory() as s:
+        for key, name, level in [("d_b", "Bless", 1), ("d_a", "Acid Arrow", 2), ("d_l", "Light", 0), ("d_a0", "Guidance", 1)]:
+            d = c.RefSpellDetail(key=key, name=name, level=level, desc=f"{name} text", casting_time="action")
+            s.add(_ref(c.RefSpellDetail, models.RefSpell, d))
+        s.add(models.RefSpell(key="d_bad", name="Bad", data={"key": "d_bad", "name": "Bad", "level": "x"}))
+        await s.commit()
+    r = await client.get("/dnd/spells/details")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["success"] is True
+    data = body["data"]
+    assert "d_bad" not in [x["key"] for x in data]
+    detail = [x for x in data if x["key"].startswith("d_")]
+    assert [x["key"] for x in detail] == ["d_l", "d_b", "d_a0", "d_a"]
+    assert all(x["desc"] == f"{x['name']} text" and x["casting_time"] == "action" for x in detail)
+    keys = [(x["level"], x["name"]) for x in data]
+    assert keys == sorted(keys)

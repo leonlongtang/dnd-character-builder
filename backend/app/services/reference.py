@@ -2,6 +2,7 @@
 import importlib
 from typing import Any
 
+from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -77,18 +78,38 @@ async def list_feats(session: AsyncSession, type: str | None = None) -> list[dic
     return [f for f in feats if type is None or f["type"] == type]
 
 
-async def list_spells(
-    session: AsyncSession, class_key: str | None = None, max_level: int | None = None
-) -> list[dict[str, Any]]:
-    """Spells, optionally limited to a class's list (ref_class_spells) and to level <= max_level."""
+async def _spell_rows(session: AsyncSession, class_key: str | None = None) -> list[models.RefSpell]:
+    """ref_spells rows, optionally limited to a class's list (ref_class_spells)."""
     rows = (await session.scalars(select(models.RefSpell).order_by(models.RefSpell.name))).all()
     if class_key is not None:
         entry = await session.get(models.RefClassSpells, class_key)
         allowed = set(entry.spell_keys) if entry else set()
         rows = [r for r in rows if r.key in allowed]
-    spells = [contracts.spell_from_row(r.data).model_dump() for r in rows]
-    spells = [s for s in spells if max_level is None or s["level"] <= max_level]
+    return list(rows)
+
+
+def _by_level_name(spells: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return sorted(spells, key=lambda s: (s["level"], s["name"]))
+
+
+async def list_spells(
+    session: AsyncSession, class_key: str | None = None, max_level: int | None = None
+) -> list[dict[str, Any]]:
+    """Spells, optionally limited to a class's list (ref_class_spells) and to level <= max_level."""
+    rows = await _spell_rows(session, class_key)
+    spells = [contracts.spell_from_row(r.data).model_dump() for r in rows]
+    return _by_level_name([s for s in spells if max_level is None or s["level"] <= max_level])
+
+
+async def list_spell_details(session: AsyncSession) -> list[dict[str, Any]]:
+    """Every spell with full text; rows that don't match RefSpellDetail are skipped."""
+    spells: list[dict[str, Any]] = []
+    for r in await _spell_rows(session):
+        try:
+            spells.append(contracts.RefSpellDetail.model_validate(r.data).model_dump())
+        except ValidationError:
+            continue
+    return _by_level_name(spells)
 
 
 def _item_category(data: dict[str, Any]) -> str:
