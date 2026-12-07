@@ -103,6 +103,6 @@ none
 ## Run settings
 
 - Workers: cloud-auto (status issue `Orchestrator: spells-page`).
-- Merge gate: auto, except #67 (spells page, UI): it waits for the owner's `merge-ok` after the screenshots.
+- Merge gate: auto, except the UI tickets #67 and #72: they wait for the owner's `merge-ok` after the screenshots.
 - Max parallel workers: 3 (the tickets are serial: #65 → #66 → #67).
 - After #65 merges, the owner's local session reseeds (`python -m app.dnd_seed.run` from `backend/`).
