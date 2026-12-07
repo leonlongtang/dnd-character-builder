@@ -361,6 +361,21 @@ export interface Equipment {
   items: EquipmentItem[];
 }
 
+/** Mirrors `RefSpellDetail` in backend/app/services/rules/contracts.py. */
+export interface RefSpellDetail extends RefSpell {
+  desc: string | null;
+  higher_level: string | null;
+  casting_time: string | null;
+  range_text: string | null;
+  verbal: boolean;
+  somatic: boolean;
+  material: boolean;
+  material_specified: string | null;
+  duration: string | null;
+  concentration: boolean;
+  ritual: boolean;
+}
+
 export type SpellSource = "class" | "magic_initiate" | "species";
 
 export interface SpellEntry {
