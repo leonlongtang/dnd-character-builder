@@ -237,6 +237,36 @@ class RefItem(_Model):
         return RefArmor(key=self.key, name=self.name, **self.armor.model_dump())
 
 
+class EquipmentItem(_Model):
+    """One row of a character's starting equipment. The reference fields are ``None`` when the SRD has no item.
+
+    Example: ``{"name": "Greatsword", "quantity": 1, "source": "class", "pack": null, "key": "srd-2024_greatsword",
+    "desc": "...", "category": "weapon", "cost_gp": 50.0, "weight_lb": 6.0, "weapon": {...}, "armor": null}``
+    """
+
+    name: str
+    quantity: int = Field(ge=1)
+    source: Literal["class", "background"]
+    pack: str | None = None
+    key: str | None = None
+    desc: str | None = None
+    category: str | None = None
+    cost_gp: float | None = None
+    weight_lb: float | None = None
+    weapon: WeaponStats | None = None
+    armor: ArmorStats | None = None
+
+
+class Equipment(_Model):
+    """``GET /characters/{id}/equipment``: starting gold and items.
+
+    Example: ``{"gold": 4, "items": [{"name": "Chain Mail", "quantity": 1, "source": "class", ...}]}``
+    """
+
+    gold: int = Field(ge=0)
+    items: list[EquipmentItem]
+
+
 def armor_from_row(data: dict) -> RefArmor | None:
     """``RefArmor`` for a ``ref_items.data`` row, or ``None`` if the row is not armor.
 

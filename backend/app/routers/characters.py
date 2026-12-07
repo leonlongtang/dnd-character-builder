@@ -10,6 +10,7 @@ from app.deps import get_current_user_id
 from app.schemas.character import CharacterCreate, CharacterPatch
 from app.services import character as svc
 from app.services import draft as draft_svc
+from app.services import equipment as equipment_svc
 from app.services.rules.contracts import DraftChoices, LevelChoices
 
 router = APIRouter(prefix="/characters", tags=["characters"])
@@ -93,6 +94,14 @@ async def list_characters(campaign_id: UUID | None = None, session: AsyncSession
 async def get_character(character_id: UUID, session: AsyncSession = Depends(get_async_session)) -> dict:
     try:
         return _ok(await svc.get_character(session, character_id))
+    except svc.NotFound as e:
+        raise _http(e) from e
+
+
+@router.get("/{character_id}/equipment")
+async def get_equipment(character_id: UUID, session: AsyncSession = Depends(get_async_session)) -> dict:
+    try:
+        return _ok(await equipment_svc.get_equipment(session, character_id))
     except svc.NotFound as e:
         raise _http(e) from e
 
