@@ -175,6 +175,17 @@ def test_background_feat_key_without_crossreference():
     assert soldier.origin_feat == "srd-2024_savage-attacker"
 
 
+def test_spell_detail_fields():
+    fb = parsers.parse_spell(by_key(load("spells"), "srd-2024_fireball"))
+    assert fb.desc.startswith("A bright streak") and fb.higher_level.startswith("The damage increases")
+    assert (fb.casting_time, fb.range_text, fb.duration) == ("action", "150 feet", "instantaneous")
+    assert (fb.verbal, fb.somatic, fb.material) == (True, True, True)
+    assert fb.material_specified == "a ball of bat guano and sulfur"
+    assert not fb.concentration and not fb.ritual
+    dm = parsers.parse_spell(by_key(load("spells"), "srd-2024_detect-magic"))
+    assert dm.concentration and dm.ritual
+
+
 def test_spell_and_armor_fields():
     fireball = parsers.parse_spell(by_key(load("spells"), "srd-2024_fireball"))
     assert fireball.level == 3 and fireball.school == "Evocation"
