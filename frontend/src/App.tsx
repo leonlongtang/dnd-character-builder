@@ -7,6 +7,7 @@ import CharacterWizardPage from "./pages/CharacterWizardPage";
 import ClassesPage from "./pages/ClassesPage";
 import ClassPage from "./pages/ClassPage";
 import EquipmentPage from "./pages/EquipmentPage";
+import SpellGalleryPage from "./pages/SpellGalleryPage";
 import SpellsPage from "./pages/SpellsPage";
 import LoginPage from "./pages/LoginPage";
 import LevelUpPage from "./pages/LevelUpPage";
@@ -76,6 +77,7 @@ function AppRoutes() {
       />
       <Route path="/classes" element={<ClassesPage />} />
       <Route path="/classes/:key" element={<ClassPage />} />
+      <Route path="/spells" element={<SpellGalleryPage />} />
       <Route path="/" element={<Navigate to="/campaigns" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -96,6 +98,9 @@ export default function App() {
             </NavLink>
             <NavLink to="/classes" className={navLink}>
               D&D Classes
+            </NavLink>
+            <NavLink to="/spells" className={navLink}>
+              Spells
             </NavLink>
           </nav>
           <main className="px-4 py-8 sm:px-6">
