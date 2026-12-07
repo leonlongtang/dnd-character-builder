@@ -241,3 +241,40 @@ def test_missing_spellbook_ref():
     with pytest.raises(MissingRef) as e:
         derive_sheet(c, make_ref())
     assert e.value.error.path == "level_1_choices.spellbook"
+
+
+# ---------------------------------------------------------------- speed
+
+
+def _levels(n):
+    from app.services.rules.contracts import LevelChoices
+    return [LevelChoices(level=lv) for lv in range(2, n + 1)]
+
+
+def test_speed_from_species():
+    ref = make_ref()
+    ref.species[K + "goliath"] = RefSpecies(key=K + "goliath", name="Goliath", speed=35)
+    assert derive_sheet(char("fighter", species="goliath"), ref).speed == 35
+    assert derive_sheet(char("fighter"), ref).speed == 30  # no speed in data -> 30
+
+
+def test_wood_elf_adds_5():
+    ref = make_ref()
+    ref.species[K + "elf"] = RefSpecies(key=K + "elf", name="Elf", speed=30)
+    wood = char("fighter", species="elf", species_choices=SpeciesChoices(lineage="wood_elf"))
+    high = char("fighter", species="elf", species_choices=SpeciesChoices(lineage="high_elf"))
+    assert derive_sheet(wood, ref).speed == 35 and derive_sheet(high, ref).speed == 30
+
+
+@pytest.mark.parametrize("level,speed", [(1, 30), (2, 40), (5, 40), (6, 45), (18, 60)])
+def test_monk_unarmored_movement(level, speed):
+    assert derive_sheet(char("monk", levels=_levels(level)), make_ref()).speed == speed
+
+
+@pytest.mark.parametrize("equipment,level,speed", [("B", 4, 30), ("B", 5, 40), ("A", 5, 30)])
+def test_barbarian_fast_movement_not_in_heavy_armor(equipment, level, speed, monkeypatch):
+    from app.services.rules import derive
+    heavy = [K + "chain-mail"] if equipment == "A" else []
+    monkeypatch.setattr(derive, "armor_keys", lambda cls, ce, bg, be: heavy if ce else [])
+    c = char("barbarian", levels=_levels(level), level_1_choices=Level1Choices(class_equipment=equipment))
+    assert derive_sheet(c, make_ref()).speed == speed

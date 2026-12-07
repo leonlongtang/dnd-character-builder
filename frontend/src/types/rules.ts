@@ -266,6 +266,8 @@ export interface Sheet {
   max_hp: number;
   current_hp: number;
   ac: number;
+  /** Walking speed in feet. */
+  speed: number;
   saves: SaveEntry[];
   skills: SkillEntry[];
   tools: string[];

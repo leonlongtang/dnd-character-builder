@@ -66,6 +66,11 @@ class Ref:
             raise MissingRef(path, key) from None
 
 
+# 2024 Monk Unarmored Movement: (monk level, bonus feet). Barbarian Fast Movement: +10 ft from level 5.
+MONK_MOVEMENT = ((18, 30), (14, 25), (10, 20), (6, 15), (2, 10))
+BARBARIAN_FAST_MOVEMENT_LEVEL = 5
+
+
 def _mod(score: int) -> int:
     return (score - 10) // 2
 
@@ -190,7 +195,9 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
             raise MissingRef(path, letter)
         equipment.append(opt.text)
 
-    ac = _armor_class(character, ref, mods, [f.name for f in feats])
+    body, shield = _worn_armor(character, ref)
+    ac = _armor_class(cls, body, shield, mods, feat_names)
+    speed = _speed(cls, species, character, level, body, shield)
 
     return Sheet(
         name=character.name,
@@ -203,6 +210,7 @@ def derive_sheet(character: CharacterChoices, ref: Ref) -> Sheet:
         max_hp=max_hp,
         current_hp=max(0, max_hp - character.hp_lost),
         ac=ac,
+        speed=speed,
         saves=saves,
         skills=skills,
         tools=tools,
@@ -238,7 +246,8 @@ def _species_features(species: RefSpecies, character: CharacterChoices) -> list[
     return out
 
 
-def _armor_class(character: CharacterChoices, ref: Ref, mods: dict[Ability, int], feat_names: list[str]) -> int:
+def _worn_armor(character: CharacterChoices, ref: Ref) -> tuple[RefArmor | None, RefArmor | None]:
+    """(body armor, shield) from the starting equipment choices."""
     ch = character.level_1_choices
     items = []
     for source_keys, path in (
@@ -250,6 +259,12 @@ def _armor_class(character: CharacterChoices, ref: Ref, mods: dict[Ability, int]
         items += [ref.get("armor", k, path) for k in source_keys]
     body = next((i for i in items if not i.is_shield), None)
     shield = next((i for i in items if i.is_shield), None)
+    return body, shield
+
+
+def _armor_class(
+    cls: RefClass, body: RefArmor | None, shield: RefArmor | None, mods: dict[Ability, int], feat_names: list[str]
+) -> int:
     dex = mods["dex"]
     if body is not None:
         ac = body.ac_base
@@ -259,11 +274,27 @@ def _armor_class(character: CharacterChoices, ref: Ref, mods: dict[Ability, int]
             ac += 1
     else:
         ac = 10 + dex
-        cls_name = ref.get("classes", character.class_key, "class_key").name
-        if cls_name == "Barbarian":
+        if cls.name == "Barbarian":
             ac += mods["con"]
-        elif cls_name == "Monk" and shield is None:
+        elif cls.name == "Monk" and shield is None:
             ac += mods["wis"]
     if shield is not None:
         ac += shield.ac_base
     return ac
+
+
+def _speed(
+    cls: RefClass, species: RefSpecies, character: CharacterChoices, level: int,
+    body: RefArmor | None, shield: RefArmor | None,
+) -> int:
+    """Walking speed in feet: species base, Wood Elf lineage, Monk and Barbarian class bonuses."""
+    speed = species.speed or 30
+    if species.name == "Elf" and character.species_choices.lineage == "wood_elf":
+        speed += 5
+    if cls.name == "Monk" and body is None and shield is None:
+        speed += next((ft for lv, ft in MONK_MOVEMENT if level >= lv), 0)
+    # Heavy armor is the only kind that adds no Dex to AC.
+    heavy = body is not None and not body.ac_add_dexmod
+    if cls.name == "Barbarian" and level >= BARBARIAN_FAST_MOVEMENT_LEVEL and not heavy:
+        speed += 10
+    return speed

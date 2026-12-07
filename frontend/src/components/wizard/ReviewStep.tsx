@@ -131,11 +131,12 @@ export default function ReviewStep({ state, preview, previewing, campaignId, goT
           <h3 className="font-serif text-2xl">{sheet.name}</h3>
           <p className="text-sm text-sub mb-3">Level {sheet.level}</p>
 
-          <dl className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center mb-4">
+          <dl className="grid grid-cols-3 sm:grid-cols-7 gap-2 text-center mb-4">
             {[
               ["AC", sheet.ac],
               ["HP", `${sheet.current_hp}/${sheet.max_hp}`],
               ["Initiative", sign(sheet.initiative)],
+              ["Speed", `${sheet.speed} ft`],
               ["Prof.", sign(sheet.proficiency_bonus)],
               ["Passive Perc.", sheet.passive_perception],
               ["Spell DC", sheet.spellcasting ? sheet.spellcasting.save_dc : "-"],

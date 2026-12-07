@@ -431,7 +431,7 @@ class Sheet(_Model):
 
     Example: ``{"name": "Aria", "level": 1, "scores": {"int": 17}, "modifiers": {"int": 3},
     "proficiency_bonus": 2, "initiative": 2, "passive_perception": 11, "max_hp": 8, "current_hp": 8,
-    "ac": 12, "saves": [], "skills": [], "tools": [], "feats": [], "features": [], "spell_slots": [2],
+    "ac": 12, "speed": 30, "saves": [], "skills": [], "tools": [], "feats": [], "features": [], "spell_slots": [2],
     "cantrips": [], "prepared": [], "spellbook": [], "spellcasting": null, "equipment": ["Quarterstaff"]}``
     """
 
@@ -445,6 +445,7 @@ class Sheet(_Model):
     max_hp: int
     current_hp: int
     ac: int
+    speed: int  # walking speed in feet
     saves: list[SaveEntry] = Field(default_factory=list)
     skills: list[SkillEntry] = Field(default_factory=list)
     tools: list[str] = Field(default_factory=list)

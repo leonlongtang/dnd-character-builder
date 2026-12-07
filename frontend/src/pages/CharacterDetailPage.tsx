@@ -169,6 +169,7 @@ export default function CharacterDetailPage() {
               <dl>
                 <Stat label="Armor class" value={sheet.ac} />
                 <Stat label="Initiative" value={formatModifier(sheet.initiative)} />
+                <Stat label="Speed" value={`${sheet.speed} ft`} />
                 <Stat label="Proficiency" value={formatModifier(sheet.proficiency_bonus)} />
                 <Stat label="Passive perception" value={sheet.passive_perception} />
               </dl>
