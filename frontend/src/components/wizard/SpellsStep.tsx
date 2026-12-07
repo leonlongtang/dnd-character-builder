@@ -112,8 +112,13 @@ export default function SpellsStep({ state, update, reference, errors, preview }
   const casts = cantripCount > 0 || preparedCount > 0 || bookCount > 0;
 
   const { spells, error, retry } = useSpells(casts ? cls?.key : undefined, maxLevel);
-  const cantrips = (spells ?? []).filter((s) => s.level === 0);
-  const leveled = (spells ?? []).filter((s) => s.level >= 1 && s.level <= maxLevel);
+  // Spells picked at later levels (step 5 comes first) are left out, unless also picked here.
+  const mine = new Set([...(l1.cantrips ?? []), ...(l1.prepared_spells ?? [])]);
+  const later = new Set(
+    (state.levels ?? []).flatMap((l) => [...(l.new_cantrips ?? []), ...(l.new_spells ?? [])]).filter((k) => !mine.has(k)),
+  );
+  const cantrips = (spells ?? []).filter((s) => s.level === 0 && !later.has(s.key));
+  const leveled = (spells ?? []).filter((s) => s.level >= 1 && s.level <= maxLevel && !later.has(s.key));
 
   // Option errors have step 1 paths; show them here too since the pickers live on this step.
   const optionErrors = (preview?.errors ?? []).filter((e) => e.path.startsWith("level_1_choices.class_options"));

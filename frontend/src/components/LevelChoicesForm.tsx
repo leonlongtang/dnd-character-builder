@@ -213,7 +213,9 @@ export default function LevelChoicesForm({
   const generalFeats = feats.filter((f) => f.type === "general");
   const boons = feats.filter((f) => f.type === "epic_boon");
   const fightingStyles = feats.filter((f) => f.type === "fighting_style");
-  const knownSet = new Set(known);
+  // Known spells are left out, except ones picked at this level: a hidden pick could not be unticked.
+  const picked = new Set([...(value.new_cantrips ?? []), ...(value.new_spells ?? [])]);
+  const knownSet = new Set(known.filter((k) => !picked.has(k)));
   const copied = (value.class_options?.other?.spellbook ?? "").split(",").filter(Boolean);
   const bookSet = spellbook ? new Set([...spellbook, ...copied]) : null;
   const cantripList = spells.filter((s) => s.level === 0 && !knownSet.has(s.key));
