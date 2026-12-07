@@ -59,6 +59,12 @@ async def spells(
     return _ok(await reference.list_spells(session, class_key, max_level))
 
 
+# Declared as a literal path; there is no /spells/{key} route to clash with.
+@router.get("/spells/details")
+async def spell_details(session: AsyncSession = Depends(get_async_session)) -> dict:
+    return _ok(await reference.list_spell_details(session))
+
+
 @router.get("/items")
 async def items(category: str | None = None, session: AsyncSession = Depends(get_async_session)) -> dict:
     return _ok(await reference.list_items(session, category))
