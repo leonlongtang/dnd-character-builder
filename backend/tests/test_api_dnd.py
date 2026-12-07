@@ -6,6 +6,7 @@ from app.services import reference
 from app.services.rules import contracts as c
 
 WIZ, FIG, EVO = "srd-2024_wizard", "srd-2024_fighter", "srd-2024_evoker"
+ADEPT = "toh_cantrip-adept"
 
 
 def _ref(model, row_cls, obj, **extra):
@@ -22,6 +23,12 @@ async def seeded(session_factory):
                 _ref(c.RefClass, models.RefClass, c.RefClass(key=WIZ, name="Wizard", hit_die=6), subclass_of=None),
                 _ref(c.RefClass, models.RefClass, c.RefClass(key=FIG, name="Fighter", hit_die=10), subclass_of=None),
                 _ref(c.RefClass, models.RefClass, c.RefClass(key=EVO, name="Evoker", subclass_of=WIZ), subclass_of=WIZ),
+                # converted 2014 subclass: sorts before "Evoker" by name, but official comes first
+                _ref(
+                    c.RefClass, models.RefClass,
+                    c.RefClass(key=ADEPT, name="Cantrip Adept", subclass_of=WIZ, source="Tome of Heroes"),
+                    subclass_of=WIZ,
+                ),
                 _ref(
                     c.RefBackground,
                     models.RefBackground,
@@ -59,13 +66,13 @@ async def test_classes_nest_subclasses(client):
     r = await client.get("/dnd/classes")
     data = r.json()["data"]
     assert [x["key"] for x in data] == [FIG, WIZ]
-    assert [s["key"] for s in data[1]["subclasses"]] == [EVO]
+    assert [s["key"] for s in data[1]["subclasses"]] == [EVO, ADEPT]
     assert data[0]["subclasses"] == []
 
 
 async def test_class_detail(client):
     d = (await client.get(f"/dnd/classes/{WIZ}")).json()["data"]
-    assert d["hit_die"] == 6 and [s["key"] for s in d["subclasses"]] == [EVO]
+    assert d["hit_die"] == 6 and [s["key"] for s in d["subclasses"]] == [EVO, ADEPT]
     sub = (await client.get(f"/dnd/classes/{EVO}")).json()["data"]
     assert sub["subclass_of"] == WIZ and "subclasses" not in sub
     assert (await client.get("/dnd/classes/nope")).status_code == 404

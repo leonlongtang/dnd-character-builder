@@ -42,3 +42,16 @@
     cursor: pointer;
   }
 }
+
+/* Markdown rules text (RulesText). */
+@layer components {
+  .rules-text > * + * { margin-top: 0.6em; }
+  .rules-text strong { color: var(--color-ink); font-weight: 600; }
+  .rules-text ul { list-style: disc; padding-left: 1.25rem; }
+  .rules-text ol { list-style: decimal; padding-left: 1.25rem; }
+  .rules-text li + li { margin-top: 0.25em; }
+  .rules-text h1, .rules-text h2, .rules-text h3, .rules-text h4 { color: var(--color-ink); font-weight: 600; }
+  .rules-text table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.8125rem; }
+  .rules-text th, .rules-text td { border-bottom: 1px solid var(--color-line); padding: 0.3rem 0.75rem 0.3rem 0; text-align: left; vertical-align: top; }
+  .rules-text th { color: var(--color-mute); font-weight: 500; }
+}

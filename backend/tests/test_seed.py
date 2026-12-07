@@ -63,6 +63,8 @@ async def test_seed_fills_all_tables(session_factory, capsys):
     by_name = {r.url.path.rstrip("/").rsplit("/", 1)[-1]: r.url.params for r in calls}
     assert by_name["species"]["document__key"] == "srd-2024" and by_name["species"]["limit"] == "500"
     assert by_name["items"]["document__key__in"] == "srd-2024" and "document__key" not in by_name["items"]
+    class_filters = [r.url.params.get("document__key") for r in calls if r.url.path.rstrip("/").endswith("classes")]
+    assert sorted(class_filters, key=str) == [None, "srd-2024"]  # legacy subclasses fetch every document
     out = capsys.readouterr().out
     assert "species: 9 fetched" in out and "class_spells:" in out
 
@@ -129,8 +131,9 @@ async def test_4xx_is_not_retried(session_factory):
         calls.append(request)
         return httpx.Response(404)
 
-    assert len(await run(session_factory, handler)) == 6
-    assert len(calls) == 6
+    n = len(seed.RESOURCES)
+    assert len(await run(session_factory, handler)) == n
+    assert len(calls) == n
 
 
 async def test_follows_next(session_factory):

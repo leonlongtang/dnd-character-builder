@@ -13,6 +13,7 @@ import type {
 } from "../types/rules";
 import { ABILITY_KEYS, ABILITY_NAMES } from "../types/wizard";
 import { ChoiceCard, MultiPick, SelectField, SrdNote } from "./wizard/ui";
+import RulesText from "./RulesText";
 
 type CO = NonNullable<DndOptions["class_options"]>;
 type Table = Record<string, Record<string, number>>;
@@ -285,7 +286,7 @@ export default function LevelChoicesForm({
             label="Subclass"
             value={value.subclass}
             onChange={(v) => set({ subclass: v })}
-            options={(cls.subclasses ?? []).map((s) => ({ value: s.key, label: s.name }))}
+            options={(cls.subclasses ?? []).map((s) => ({ value: s.key, label: s.source ? `${s.name} (${s.source})` : s.name }))}
             hint={<SrdNote />}
           />
         </Section>
@@ -347,7 +348,7 @@ export default function LevelChoicesForm({
                 options={generalFeats.map((f) => ({ value: f.key, label: f.name }))}
                 hint={<SrdNote />}
               />
-              {feat && <p className="text-sm text-sub mb-3 whitespace-pre-line">{feat.text}</p>}
+              {feat && <RulesText text={feat.text} className="text-sm text-sub mb-3" />}
               {grappler && (
                 <SelectField
                   label="Grappler: +1 to"
@@ -371,7 +372,7 @@ export default function LevelChoicesForm({
             hint={<SrdNote />}
           />
           {feats.find((f) => f.key === value.boon) && (
-            <p className="text-sm text-sub mb-3 whitespace-pre-line">{feats.find((f) => f.key === value.boon)?.text}</p>
+            <RulesText text={feats.find((f) => f.key === value.boon)?.text ?? ""} className="text-sm text-sub mb-3" />
           )}
           <SelectField
             label="Boon ability bonus (+1, optional)"

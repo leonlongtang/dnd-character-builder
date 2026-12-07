@@ -1,5 +1,6 @@
 import type { RefClass } from "../types/rules";
 import { ABILITY_NAMES } from "../types/wizard";
+import RulesText from "./RulesText";
 
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 
@@ -99,7 +100,7 @@ export default function ClassRules({ cls }: { cls: RefClass }) {
               <article key={`${f.level}-${f.name}`}>
                 <h4 className="font-medium">{f.name}</h4>
                 {f.level != null && <p className="text-xs text-mute">Level {f.level}</p>}
-                <p className="whitespace-pre-line text-sm text-sub">{f.text}</p>
+                <RulesText text={f.text} className="text-sm text-sub" />
               </article>
             ))}
           </div>

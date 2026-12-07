@@ -33,6 +33,10 @@ async def get_species(session: AsyncSession, key: str) -> dict[str, Any]:
     return _validate(contracts.RefSpecies, row)
 
 
+def _official_first(sub: dict[str, Any]) -> tuple[bool, str]:
+    return sub.get("source") is not None, sub["name"]
+
+
 async def list_classes(session: AsyncSession) -> list[dict[str, Any]]:
     """Base classes, each with its subclasses."""
     rows = (await session.scalars(select(models.RefClass).order_by(models.RefClass.name))).all()
@@ -41,7 +45,7 @@ async def list_classes(session: AsyncSession) -> list[dict[str, Any]]:
         if r.subclass_of:
             subs.setdefault(r.subclass_of, []).append(_validate(contracts.RefClass, r))
     return [
-        {**_validate(contracts.RefClass, r), "subclasses": subs.get(r.key, [])}
+        {**_validate(contracts.RefClass, r), "subclasses": sorted(subs.get(r.key, []), key=_official_first)}
         for r in rows
         if not r.subclass_of
     ]
@@ -58,7 +62,7 @@ async def get_class(session: AsyncSession, key: str) -> dict[str, Any]:
                 select(models.RefClass).where(models.RefClass.subclass_of == key).order_by(models.RefClass.name)
             )
         ).all()
-        data["subclasses"] = [_validate(contracts.RefClass, s) for s in subs]
+        data["subclasses"] = sorted((_validate(contracts.RefClass, s) for s in subs), key=_official_first)
     return data
 
 

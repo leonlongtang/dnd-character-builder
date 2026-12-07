@@ -134,7 +134,7 @@ export default function ClassStep({ state, update, reference, errors }: WizardSt
               label="Subclass"
               value={state.subclass_key}
               onChange={setSubclass}
-              options={(cls.subclasses ?? []).map((s) => ({ value: s.key, label: s.name }))}
+              options={(cls.subclasses ?? []).map((s) => ({ value: s.key, label: s.source ? `${s.name} (${s.source})` : s.name }))}
               hint={<SrdNote />}
             />
           )}

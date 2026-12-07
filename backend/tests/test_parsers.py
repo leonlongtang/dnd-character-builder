@@ -298,3 +298,39 @@ def test_not_a_record_raises():
 def test_subclass_keeps_desc_and_base_class_has_none(parsed_classes):
     assert parsed_classes["srd-2024_thief"].desc
     assert parsed_classes["srd-2024_rogue"].desc is None
+
+
+# ---------------------------------------------------------------- legacy (2014) subclasses
+
+
+def _legacy(parent: str = "srd_cleric", doc: str = "toh", levels: tuple[int, ...] = (1, 6)) -> dict:
+    return {
+        "key": "toh_storm-domain", "name": "Storm Domain", "desc": "Thunder.", "hit_dice": None,
+        "saving_throws": [], "subclass_of": {"key": parent, "name": "Cleric"},
+        "document": {"key": doc, "name": "Tome of Heroes", "display_name": "Tome of Heroes"},
+        "features": [
+            {"key": f"f{lv}", "name": f"Feature {lv}", "desc": "x", "feature_type": "CLASS_LEVEL_FEATURE",
+             "gained_at": [{"level": lv, "detail": None}]}
+            for lv in levels
+        ],
+    }
+
+
+def test_legacy_subclass_moves_to_2024_parent_and_level_3():
+    sub = parsers.parse_legacy_subclass(_legacy())
+    assert sub.subclass_of == "srd-2024_cleric"
+    assert sub.source == "Tome of Heroes"
+    assert [f.level for f in sub.features] == [3, 6]
+
+
+@pytest.mark.parametrize(
+    "record",
+    [_legacy(doc="srd-2014"), _legacy(parent="a5e_cleric"), _legacy(parent="srd-2024_cleric"), _legacy(levels=())],
+    ids=["srd-2014 reprinted", "other system", "already 2024", "no features"],
+)
+def test_legacy_subclass_skipped(record):
+    assert parsers.parse_legacy_subclass(record) is None
+
+
+def test_legacy_subclass_ignores_2024_fixtures():
+    assert all(parsers.parse_legacy_subclass(c) is None for c in CLASSES)

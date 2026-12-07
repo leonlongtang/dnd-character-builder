@@ -3,6 +3,7 @@ import { fetchSpells } from "../../lib/api";
 import type { RefSpell } from "../../types/rules";
 import { SKILL_NAMES, type WizardStepProps } from "../../types/wizard";
 import { ChoiceCard, MultiPick, SelectField, SrdNote, StepErrors, StepHeading } from "./ui";
+import RulesText from "../RulesText";
 
 export default function BackgroundStep({ state, update, reference, errors }: WizardStepProps) {
   const { backgrounds, feats, options, classes } = reference;
@@ -70,7 +71,7 @@ export default function BackgroundStep({ state, update, reference, errors }: Wiz
       {bg && feat && (
         <section className="rounded-lg border border-line bg-card p-3">
           <h3 className="font-medium">Origin feat: {feat.name}</h3>
-          {feat.text && <p className="text-sm text-sub mt-1 mb-3">{feat.text}</p>}
+          {feat.text && <RulesText text={feat.text} className="text-sm text-sub mt-1 mb-3" />}
           <SrdNote />
 
           {isMagicInitiate && (

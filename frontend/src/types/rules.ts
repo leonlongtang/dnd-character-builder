@@ -59,6 +59,8 @@ export interface RefClass {
   feat_levels: number[];
   /** Subclass description from open5e; null for base classes. */
   desc: string | null;
+  /** Book a converted 2014 subclass comes from ("Tome of Heroes"); null for the 2024 SRD. */
+  source?: string | null;
   /** Only on GET /dnd/classes and /dnd/classes/{key} for base classes. */
   subclasses?: RefClass[];
 }

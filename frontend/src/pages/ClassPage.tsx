@@ -7,6 +7,7 @@ import { fetchClass } from "../lib/api";
 import type { RefClass } from "../types/rules";
 import SubclassSection from "../components/SubclassSection";
 import ClassRules from "../components/ClassRules";
+import RulesText from "../components/RulesText";
 
 const LAST_FIRST_LEVEL = 3;
 
@@ -140,7 +141,7 @@ export default function ClassPage() {
               <article key={`${f.level}-${f.name}`}>
                 <h3 className="text-lg font-medium">{f.name}</h3>
                 <p className="text-xs text-mute">Level {f.level}</p>
-                <p className="mt-1 whitespace-pre-line text-sub">{f.text}</p>
+                <RulesText text={f.text} className="mt-1 text-sub" />
               </article>
             ))}
           </div>

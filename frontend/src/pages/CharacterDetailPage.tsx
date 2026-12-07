@@ -4,6 +4,7 @@ import { useUser } from "../contexts/UserContext";
 import { deleteCharacter, fetchCharacter, fetchClasses, fetchSpecies } from "../lib/api";
 import { ABILITIES, ABILITY_LABELS, formatModifier, nameLookup } from "../lib/characterSheet";
 import type { CharacterView } from "../types/rules";
+import RulesText from "../components/RulesText";
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
@@ -227,7 +228,7 @@ export default function CharacterDetailPage() {
                         {f.name}
                         {f.level != null && <span className="ml-2 text-xs text-mute">Level {f.level}</span>}
                       </summary>
-                      <p className="whitespace-pre-line px-3 pb-3 text-sm text-sub">{f.text}</p>
+                      <RulesText text={f.text} className="px-3 pb-3 text-sm text-sub" />
                     </details>
                   </li>
                 ))}

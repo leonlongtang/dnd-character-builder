@@ -120,6 +120,8 @@ class RefClass(_Model):
     features: list[FeatureText] = Field(default_factory=list)
     feat_levels: list[int] = Field(default_factory=list)
     desc: str | None = None
+    # Book a converted 2014 subclass comes from ("Tome of Heroes"); null for the 2024 SRD.
+    source: str | None = None
 
 
 class RefBackground(_Model):

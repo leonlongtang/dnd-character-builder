@@ -32,12 +32,15 @@ class Resource:
     model: type
     parse: Callable[[dict], Any]
     filter_param: str = "document__key"
+    filter_value: str | None = parsers.KEY_PREFIX.rstrip("_")  # None: fetch every document
 
 
 # items/ ignores document__key, so it needs document__key__in.
 RESOURCES = [
     Resource("species", "species/", models.RefSpecies, parsers.parse_species),
     Resource("classes", "classes/", models.RefClass, parsers.parse_class),
+    # Third-party 2014 subclasses, converted to the 2024 classes (needs the classes above).
+    Resource("legacy subclasses", "classes/", models.RefClass, parsers.parse_legacy_subclass, filter_value=None),
     Resource("backgrounds", "backgrounds/", models.RefBackground, parsers.parse_background),
     Resource("feats", "feats/", models.RefFeat, parsers.parse_feat),
     Resource("spells", "spells/", models.RefSpell, parsers.parse_spell),
@@ -65,7 +68,9 @@ async def _get_json(client: httpx.AsyncClient, url: str, params: dict | None, ba
 async def fetch_all(client: httpx.AsyncClient, base: str, res: Resource, backoff: float = BACKOFF_SECONDS) -> list[dict]:
     """All records of a resource, following ``next`` even though limit=500 should return one page."""
     url: str | None = f"{base}/{res.path}"
-    params: dict | None = {res.filter_param: parsers.KEY_PREFIX.rstrip("_"), "limit": PAGE_LIMIT}
+    params: dict | None = {"limit": PAGE_LIMIT}
+    if res.filter_value:
+        params[res.filter_param] = res.filter_value
     records: list[dict] = []
     while url:
         page = await _get_json(client, url, params, backoff)

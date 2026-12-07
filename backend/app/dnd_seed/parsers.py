@@ -14,6 +14,8 @@ from typing import Any, TypeVar
 
 from pydantic import ValidationError
 
+from app.services.rules.tables.class_options import SUBCLASS_LEVEL
+
 from app.services.rules.contracts import (
     CountRow,
     EquipmentOption,
@@ -29,6 +31,7 @@ from app.services.rules.contracts import (
 )
 
 KEY_PREFIX = "srd-2024_"
+LEGACY_PREFIX = "srd_"  # 2014 SRD class keys
 
 SKILLS = [
     "Acrobatics",
@@ -341,6 +344,26 @@ def parse_class(record: dict) -> RefClass:
         feat_levels=feat_levels,
         desc=desc,
     )
+
+
+@_guarded
+def parse_legacy_subclass(record: dict) -> RefClass | None:
+    """A 2014 subclass of an SRD class, attached to the matching 2024 class. None if not wanted.
+
+    2024 rules: every subclass starts at level 3, so features listed below 3 move to 3.
+    SRD 2014 subclasses are skipped, because their 2024 reprints replace them, and so are
+    records with no features (nothing to pick).
+    """
+    parent = (record.get("subclass_of") or {}).get("key") or ""
+    doc = record.get("document") or {}
+    if not parent.startswith(LEGACY_PREFIX) or doc.get("key") == "srd-2014":
+        return None
+    sub = parse_class({**record, "subclass_of": {"key": KEY_PREFIX + parent.removeprefix(LEGACY_PREFIX)}})
+    if not sub.features:
+        return None
+    features = [f.model_copy(update={"level": max(f.level, SUBCLASS_LEVEL)}) if f.level else f for f in sub.features]
+    features.sort(key=lambda f: (f.level or 0, f.name))
+    return sub.model_copy(update={"features": features, "source": doc.get("display_name") or doc.get("name")})
 
 
 def _require_table(key: str, tables: dict, name: str) -> dict:
