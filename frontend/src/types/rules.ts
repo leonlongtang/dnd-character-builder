@@ -278,6 +278,7 @@ export interface Sheet {
   prepared: string[];
   spellbook: string[];
   spellcasting: SpellSaveInfo | null;
+  has_spells: boolean;
   equipment: string[];
 }
 
@@ -358,4 +359,33 @@ export interface EquipmentItem {
 export interface Equipment {
   gold: number;
   items: EquipmentItem[];
+}
+
+export type SpellSource = "class" | "magic_initiate" | "species";
+
+export interface SpellEntry {
+  key: string;
+  name: string | null;
+  level: number | null;
+  school: string | null;
+  sources: SpellSource[];
+  prepared: boolean;
+  desc: string | null;
+  higher_level: string | null;
+  casting_time: string | null;
+  range_text: string | null;
+  verbal: boolean | null;
+  somatic: boolean | null;
+  material: boolean | null;
+  material_specified: string | null;
+  duration: string | null;
+  concentration: boolean | null;
+  ritual: boolean | null;
+}
+
+export interface SpellsData {
+  spellcasting: SpellSaveInfo | null;
+  /** Slots per spell level, index 0 = level 1. */
+  slots: number[];
+  spells: SpellEntry[];
 }
