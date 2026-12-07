@@ -11,6 +11,7 @@ from app.schemas.character import CharacterCreate, CharacterPatch
 from app.services import character as svc
 from app.services import draft as draft_svc
 from app.services import equipment as equipment_svc
+from app.services import spells as spells_svc
 from app.services.rules.contracts import DraftChoices, LevelChoices
 
 router = APIRouter(prefix="/characters", tags=["characters"])
@@ -102,6 +103,14 @@ async def get_character(character_id: UUID, session: AsyncSession = Depends(get_
 async def get_equipment(character_id: UUID, session: AsyncSession = Depends(get_async_session)) -> dict:
     try:
         return _ok(await equipment_svc.get_equipment(session, character_id))
+    except svc.NotFound as e:
+        raise _http(e) from e
+
+
+@router.get("/{character_id}/spells")
+async def get_spells(character_id: UUID, session: AsyncSession = Depends(get_async_session)) -> dict:
+    try:
+        return _ok(await spells_svc.get_spells(session, character_id))
     except svc.NotFound as e:
         raise _http(e) from e
 

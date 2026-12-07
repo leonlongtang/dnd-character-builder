@@ -8,10 +8,16 @@ class SpeciesOption:
     name: str
     text: str
     spells: tuple[str, ...] = ()
+    # (spell key, character level it unlocks at) for every spell the option grants, level 3 and 5 ones included
+    spell_keys: tuple[tuple[str, int], ...] = ()
 
 
-def _o(name: str, text: str, *spells: str) -> SpeciesOption:
-    return SpeciesOption(name, text, spells)
+def _k(slug: str, level: int) -> tuple[str, int]:
+    return (f"srd-2024_{slug}", level)
+
+
+def _o(name: str, text: str, *spells: str, keys: tuple[tuple[str, int], ...] = ()) -> SpeciesOption:
+    return SpeciesOption(name, text, spells, keys)
 
 
 DRAGONBORN_ANCESTRY = {
@@ -23,14 +29,14 @@ DRAGONBORN_ANCESTRY = {
 }
 
 ELF_LINEAGE = {
-    "drow": _o("Drow", "Darkvision 120 ft. Faerie Fire at level 3, Darkness at level 5.", "Dancing Lights"),
-    "high_elf": _o("High Elf", "Prestidigitation cantrip (swappable on long rest). Detect Magic at level 3, Misty Step at level 5.", "Prestidigitation"),
-    "wood_elf": _o("Wood Elf", "Speed 35 ft. Longstrider at level 3, Pass without Trace at level 5.", "Druidcraft"),
+    "drow": _o("Drow", "Darkvision 120 ft. Faerie Fire at level 3, Darkness at level 5.", "Dancing Lights", keys=(_k("dancing-lights", 1), _k("faerie-fire", 3), _k("darkness", 5))),
+    "high_elf": _o("High Elf", "Prestidigitation cantrip (swappable on long rest). Detect Magic at level 3, Misty Step at level 5.", "Prestidigitation", keys=(_k("prestidigitation", 1), _k("detect-magic", 3), _k("misty-step", 5))),
+    "wood_elf": _o("Wood Elf", "Speed 35 ft. Longstrider at level 3, Pass without Trace at level 5.", "Druidcraft", keys=(_k("druidcraft", 1), _k("longstrider", 3), _k("pass-without-trace", 5))),
 }
 
 GNOME_LINEAGE = {
-    "forest_gnome": _o("Forest Gnome", "Speak with Animals, always prepared.", "Minor Illusion"),
-    "rock_gnome": _o("Rock Gnome", "Mending and Prestidigitation, plus a Tiny clockwork device.", "Mending", "Prestidigitation"),
+    "forest_gnome": _o("Forest Gnome", "Speak with Animals, always prepared.", "Minor Illusion", keys=(_k("minor-illusion", 1), _k("speak-with-animals", 1))),
+    "rock_gnome": _o("Rock Gnome", "Mending and Prestidigitation, plus a Tiny clockwork device.", "Mending", "Prestidigitation", keys=(_k("mending", 1), _k("prestidigitation", 1))),
 }
 
 GOLIATH_ANCESTRY = {
@@ -43,9 +49,9 @@ GOLIATH_ANCESTRY = {
 }
 
 TIEFLING_LEGACY = {
-    "abyssal": _o("Abyssal", "Resistance to Poison. Ray of Sickness at level 3, Hold Person at level 5.", "Poison Spray"),
-    "chthonic": _o("Chthonic", "Resistance to Necrotic. False Life at level 3, Ray of Enfeeblement at level 5.", "Chill Touch"),
-    "infernal": _o("Infernal", "Resistance to Fire. Hellish Rebuke at level 3, Darkness at level 5.", "Fire Bolt"),
+    "abyssal": _o("Abyssal", "Resistance to Poison. Ray of Sickness at level 3, Hold Person at level 5.", "Poison Spray", keys=(_k("poison-spray", 1), _k("ray-of-sickness", 3), _k("hold-person", 5))),
+    "chthonic": _o("Chthonic", "Resistance to Necrotic. False Life at level 3, Ray of Enfeeblement at level 5.", "Chill Touch", keys=(_k("chill-touch", 1), _k("false-life", 3), _k("ray-of-enfeeblement", 5))),
+    "infernal": _o("Infernal", "Resistance to Fire. Hellish Rebuke at level 3, Darkness at level 5.", "Fire Bolt", keys=(_k("fire-bolt", 1), _k("hellish-rebuke", 3), _k("darkness", 5))),
 }
 
 HUMAN_SIZES = ("Medium", "Small")
