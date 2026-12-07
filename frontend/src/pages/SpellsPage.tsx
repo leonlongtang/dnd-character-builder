@@ -32,44 +32,63 @@ function Fact({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
     <div>
-      <dt className="text-xs text-mute">{label}</dt>
-      <dd>{value}</dd>
+      <dt className="inline font-bold">{label}: </dt>
+      <dd className="inline">{value}</dd>
     </div>
+  );
+}
+
+const KEY_TERMS = /\*\*[^*]+\*\*|(\b\d+d\d+\b|\b(?:Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw\b)/g;
+
+/** Bold dice and saving throws, as printed cards do. Text already in bold is left alone. */
+function inkKeyTerms(text: string): string {
+  return text.replace(KEY_TERMS, (m, term) => (term ? `**${term}**` : m));
+}
+
+/** Ink wobble for the card frames (used by `.spell-card` in index.css). */
+function InkFilter() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden="true">
+      <filter id="ink-wobble">
+        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" />
+        <feDisplacementMap in="SourceGraphic" scale="4.5" />
+      </filter>
+    </svg>
   );
 }
 
 function SpellCard({ spell }: { spell: SpellEntry }) {
   const comp = components(spell);
   const hasFacts = spell.casting_time || spell.range_text || comp || spell.duration;
+  const tags = [
+    ...(spell.concentration ? ["Concentration"] : []),
+    ...(spell.ritual ? ["Ritual"] : []),
+    ...spell.sources.map((src) => SOURCE_LABELS[src]),
+  ];
   return (
-    <li className="rounded-lg border border-line bg-card p-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-medium">{displayName(spell)}</h3>
-        {spell.school && <span className="text-xs text-sub">{spell.school}</span>}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-        {spell.prepared && spell.level !== 0 && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">Prepared</span>}
-        {spell.concentration && <span className="rounded-md bg-raised px-2 py-0.5 text-sub">Concentration</span>}
-        {spell.ritual && <span className="rounded-md bg-raised px-2 py-0.5 text-sub">Ritual</span>}
-        {spell.sources.map((src) => (
-          <span key={src} className="rounded-md bg-raised px-2 py-0.5 text-sub">
-            {SOURCE_LABELS[src]}
-          </span>
-        ))}
-      </div>
+    <li className="spell-card" data-school={spell.school?.toLowerCase()}>
+      <h3>{displayName(spell)}</h3>
+      {spell.school && <p className="mt-2 italic opacity-75">{spell.school}</p>}
       {hasFacts && (
-        <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
-          <Fact label="Casting time" value={spell.casting_time} />
+        <dl className="mt-2">
+          <Fact label="Casting Time" value={spell.casting_time} />
           <Fact label="Range" value={spell.range_text} />
           <Fact label="Components" value={comp} />
           <Fact label="Duration" value={spell.duration} />
         </dl>
       )}
-      {spell.desc && <RulesText text={spell.desc} className="mt-3 text-sm text-sub" />}
+      {spell.desc && <RulesText text={inkKeyTerms(spell.desc)} className="mt-3" />}
       {spell.higher_level && (
-        <div className="mt-3">
-          <h4 className="text-sm font-medium">At Higher Levels</h4>
-          <RulesText text={spell.higher_level} className="text-sm text-sub" />
+        <RulesText text={`**At Higher Levels.** ${inkKeyTerms(spell.higher_level)}`} className="mt-3 px-4 text-center" />
+      )}
+      {(tags.length > 0 || (spell.prepared && spell.level !== 0)) && (
+        <div className="mt-4 flex flex-wrap gap-1.5">
+          {spell.prepared && spell.level !== 0 && <span className="spell-stamp spell-stamp-tint">Prepared</span>}
+          {tags.map((t) => (
+            <span key={t} className="spell-stamp">
+              {t}
+            </span>
+          ))}
         </div>
       )}
     </li>
@@ -152,12 +171,13 @@ export default function SpellsPage() {
         ← Back to character
       </Link>
       <h1 className="mb-6 mt-3 text-2xl font-medium">Spells</h1>
+      <InkFilter />
       <Header data={data} />
       {data.spells.length === 0 && <p className="text-sm text-mute">No spells.</p>}
       {groups.map((g) => (
         <section key={g.key} className="mb-8" aria-label={g.title}>
           <h2 className="mb-3 text-lg font-medium">{g.title}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-6 sm:grid-cols-2">
             {g.spells.map((s) => (
               <SpellCard key={s.key} spell={s} />
             ))}
