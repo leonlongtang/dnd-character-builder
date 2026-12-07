@@ -111,6 +111,16 @@
   .spell-card .rules-text th { color: inherit; }
   .spell-card .rules-text th,
   .spell-card .rules-text td { border-color: rgb(43 33 23 / 0.25); }
+  .spell-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    margin-top: 0.75rem;
+    border: 3px solid var(--ink);
+    border-radius: 4px 2px 5px 3px;
+  }
   .spell-stamp {
     display: inline-block;
     border: 1.5px solid currentColor;
