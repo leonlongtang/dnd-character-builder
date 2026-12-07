@@ -17,6 +17,7 @@ import type {
   RefFeat,
   RefSpecies,
   RefSpell,
+  RefSpellDetail,
   RefArmor,
   RuleError,
 } from "../types/rules";
@@ -329,6 +330,8 @@ export function fetchSpells(filter: { classKey?: string; maxLevel?: number } = {
   const qs = q.toString();
   return getData<RefSpell[]>(`/dnd/spells${qs ? `?${qs}` : ""}`);
 }
+
+export const fetchSpellDetails = () => getData<RefSpellDetail[]>("/dnd/spells/details");
 
 // --- characters ---
 /** Validate and derive a draft without saving. */
