@@ -20,6 +20,14 @@ function components(s: SpellEntry): string | null {
   return parts.length > 0 ? parts.join(", ") : "None";
 }
 
+function displayName(s: SpellEntry): string {
+  if (s.name) return s.name;
+  return s.key
+    .replace(/^srd-2024_/, "")
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function Fact({ label, value }: { label: string; value: string | null }) {
   if (!value) return null;
   return (
@@ -36,11 +44,11 @@ function SpellCard({ spell }: { spell: SpellEntry }) {
   return (
     <li className="rounded-lg border border-line bg-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-medium">{spell.name ?? spell.key}</h3>
+        <h3 className="font-medium">{displayName(spell)}</h3>
         {spell.school && <span className="text-xs text-sub">{spell.school}</span>}
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-        {spell.prepared && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">Prepared</span>}
+        {spell.prepared && spell.level !== 0 && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">Prepared</span>}
         {spell.concentration && <span className="rounded-md bg-raised px-2 py-0.5 text-sub">Concentration</span>}
         {spell.ritual && <span className="rounded-md bg-raised px-2 py-0.5 text-sub">Ritual</span>}
         {spell.sources.map((src) => (
@@ -127,7 +135,16 @@ export default function SpellsPage() {
   if (error) return <p className="p-4 text-danger" role="alert">{error}</p>;
   if (!data) return <p className="p-4 text-mute">Spells not found.</p>;
 
-  const levels = Array.from(new Set(data.spells.map((s) => s.level ?? 0))).sort((a, b) => a - b);
+  const levels = Array.from(
+    new Set(data.spells.filter((s) => s.level !== null).map((s) => s.level as number)),
+  ).sort((a, b) => a - b);
+  const groups: { key: string; title: string; spells: SpellEntry[] }[] = levels.map((lvl) => ({
+    key: String(lvl),
+    title: lvl === 0 ? "Cantrips" : `Level ${lvl}`,
+    spells: data.spells.filter((s) => s.level === lvl),
+  }));
+  const unleveled = data.spells.filter((s) => s.level === null);
+  if (unleveled.length > 0) groups.push({ key: "other", title: "Other spells", spells: unleveled });
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -137,21 +154,16 @@ export default function SpellsPage() {
       <h1 className="mb-6 mt-3 text-2xl font-medium">Spells</h1>
       <Header data={data} />
       {data.spells.length === 0 && <p className="text-sm text-mute">No spells.</p>}
-      {levels.map((lvl) => {
-        const title = lvl === 0 ? "Cantrips" : `Level ${lvl}`;
-        return (
-          <section key={lvl} className="mb-8" aria-label={title}>
-            <h2 className="mb-3 text-lg font-medium">{title}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {data.spells
-                .filter((s) => (s.level ?? 0) === lvl)
-                .map((s) => (
-                  <SpellCard key={s.key} spell={s} />
-                ))}
-            </ul>
-          </section>
-        );
-      })}
+      {groups.map((g) => (
+        <section key={g.key} className="mb-8" aria-label={g.title}>
+          <h2 className="mb-3 text-lg font-medium">{g.title}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {g.spells.map((s) => (
+              <SpellCard key={s.key} spell={s} />
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
