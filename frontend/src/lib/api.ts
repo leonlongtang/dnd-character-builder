@@ -7,6 +7,7 @@ import type {
   CharacterView,
   DndOptions,
   DraftChoices,
+  Equipment,
   FeatType,
   LevelChoices,
   PreviewResult,
@@ -337,6 +338,7 @@ export const createCharacter = (body: CharacterChoices & { campaign_id?: string 
   sendData<CharacterView>("POST", "/characters", body);
 
 export const fetchCharacter = (id: string) => getData<CharacterView>(`/characters/${id}`, true);
+export const fetchEquipment = (id: string) => getData<Equipment>(`/characters/${id}/equipment`, true);
 export const fetchCharacterList = (campaignId?: string) =>
   getData<CharacterView[]>(`/characters${campaignId ? `?campaign_id=${campaignId}` : ""}`, true);
 
