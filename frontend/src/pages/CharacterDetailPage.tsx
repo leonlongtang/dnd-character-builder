@@ -264,6 +264,17 @@ export default function CharacterDetailPage() {
                   <TextList items={sheet.spellbook} />
                 </>
               )}
+              <Link to={`/characters/${characterId}/spells`} className="mt-3 inline-block text-sm text-accent hover:underline">
+                View spells →
+              </Link>
+            </Section>
+          )}
+
+          {sheet.has_spells && !sheet.spellcasting && (
+            <Section title="Spells">
+              <Link to={`/characters/${characterId}/spells`} className="mt-3 inline-block text-sm text-accent hover:underline">
+                View spells →
+              </Link>
             </Section>
           )}
 

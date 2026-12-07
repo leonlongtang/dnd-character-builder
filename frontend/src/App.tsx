@@ -7,6 +7,7 @@ import CharacterWizardPage from "./pages/CharacterWizardPage";
 import ClassesPage from "./pages/ClassesPage";
 import ClassPage from "./pages/ClassPage";
 import EquipmentPage from "./pages/EquipmentPage";
+import SpellsPage from "./pages/SpellsPage";
 import LoginPage from "./pages/LoginPage";
 import LevelUpPage from "./pages/LevelUpPage";
 import LobbyPage from "./pages/LobbyPage";
@@ -56,6 +57,7 @@ function AppRoutes() {
       />
       <Route path="/characters/:characterId" element={<CharacterDetailPage />} />
       <Route path="/characters/:characterId/equipment" element={<EquipmentPage />} />
+      <Route path="/characters/:characterId/spells" element={<SpellsPage />} />
       <Route
         path="/characters/:characterId/edit"
         element={

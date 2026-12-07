@@ -1,0 +1,157 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import RulesText from "../components/RulesText";
+import { fetchCharacterSpells } from "../lib/api";
+import type { SpellEntry, SpellSource, SpellsData } from "../types/rules";
+import { ABILITY_LABELS, formatModifier } from "../lib/characterSheet";
+
+const SOURCE_LABELS: Record<SpellSource, string> = {
+  class: "Class",
+  magic_initiate: "Magic Initiate",
+  species: "Species",
+};
+
+function components(s: SpellEntry): string | null {
+  if (s.verbal === null && s.somatic === null && s.material === null) return null;
+  const parts: string[] = [];
+  if (s.verbal) parts.push("V");
+  if (s.somatic) parts.push("S");
+  if (s.material) parts.push(s.material_specified ? `M (${s.material_specified})` : "M");
+  return parts.length > 0 ? parts.join(", ") : "None";
+}
+
+function Fact({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div>
+      <dt className="text-xs text-mute">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function SpellCard({ spell }: { spell: SpellEntry }) {
+  const comp = components(spell);
+  const hasFacts = spell.casting_time || spell.range_text || comp || spell.duration;
+  return (
+    <li className="rounded-lg border border-line bg-card p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 className="font-medium">{spell.name ?? spell.key}</h3>
+        {spell.school && <span className="text-xs text-sub">{spell.school}</span>}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+        {spell.prepared && <span className="rounded-md bg-accent-soft px-2 py-0.5 text-accent">Prepared</span>}
+        {spell.concentration && <span className="rounded-md bg-raised px-2 py-0.5 text-sub">Concentration</span>}
+        {spell.ritual && <span className="rounded-md bg-raised px-2 py-0.5 text-sub">Ritual</span>}
+        {spell.sources.map((src) => (
+          <span key={src} className="rounded-md bg-raised px-2 py-0.5 text-sub">
+            {SOURCE_LABELS[src]}
+          </span>
+        ))}
+      </div>
+      {hasFacts && (
+        <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+          <Fact label="Casting time" value={spell.casting_time} />
+          <Fact label="Range" value={spell.range_text} />
+          <Fact label="Components" value={comp} />
+          <Fact label="Duration" value={spell.duration} />
+        </dl>
+      )}
+      {spell.desc && <RulesText text={spell.desc} className="mt-3 text-sm text-sub" />}
+      {spell.higher_level && (
+        <div className="mt-3">
+          <h4 className="text-sm font-medium">At Higher Levels</h4>
+          <RulesText text={spell.higher_level} className="text-sm text-sub" />
+        </div>
+      )}
+    </li>
+  );
+}
+
+function Header({ data }: { data: SpellsData }) {
+  const sc = data.spellcasting;
+  if (!sc) return null;
+  return (
+    <section className="mb-6 rounded-lg border border-line bg-card p-4" aria-label="Spellcasting">
+      <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <div>
+          <dt className="text-xs text-mute">Ability</dt>
+          <dd>{ABILITY_LABELS[sc.ability]}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-mute">Spell save DC</dt>
+          <dd className="tabular-nums">{sc.save_dc}</dd>
+        </div>
+        <div>
+          <dt className="text-xs text-mute">Spell attack</dt>
+          <dd className="tabular-nums">{formatModifier(sc.attack_bonus)}</dd>
+        </div>
+      </dl>
+      {data.slots.some((n) => n > 0) && (
+        <ul className="mt-3 flex flex-wrap gap-2" aria-label="Spell slots">
+          {data.slots.map((n, i) =>
+            n > 0 ? (
+              <li key={i} className="rounded-lg border border-line px-2 py-1 text-sm">
+                Level {i + 1}: {n}
+              </li>
+            ) : null,
+          )}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export default function SpellsPage() {
+  const { characterId } = useParams<{ characterId: string }>();
+  const [data, setData] = useState<SpellsData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!characterId) return;
+    let live = true;
+    setLoading(true);
+    setError(null);
+    fetchCharacterSpells(characterId)
+      .then((d) => live && setData(d))
+      .catch((e) => live && setError(e instanceof Error ? e.message : "Failed to load spells"))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [characterId]);
+
+  if (!characterId) return null;
+  if (loading) return <p className="p-4 text-mute" role="status">Loading…</p>;
+  if (error) return <p className="p-4 text-danger" role="alert">{error}</p>;
+  if (!data) return <p className="p-4 text-mute">Spells not found.</p>;
+
+  const levels = Array.from(new Set(data.spells.map((s) => s.level ?? 0))).sort((a, b) => a - b);
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <Link to={`/characters/${characterId}`} className="text-sm text-accent hover:underline">
+        ← Back to character
+      </Link>
+      <h1 className="mb-6 mt-3 text-2xl font-medium">Spells</h1>
+      <Header data={data} />
+      {data.spells.length === 0 && <p className="text-sm text-mute">No spells.</p>}
+      {levels.map((lvl) => {
+        const title = lvl === 0 ? "Cantrips" : `Level ${lvl}`;
+        return (
+          <section key={lvl} className="mb-8" aria-label={title}>
+            <h2 className="mb-3 text-lg font-medium">{title}</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {data.spells
+                .filter((s) => (s.level ?? 0) === lvl)
+                .map((s) => (
+                  <SpellCard key={s.key} spell={s} />
+                ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
