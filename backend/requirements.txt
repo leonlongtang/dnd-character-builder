@@ -8,7 +8,7 @@ alembic>=1.12.0
 asyncpg>=0.28.0
 aiosqlite>=0.19.0
 
-# HTTP client for fetching dnd5eapi.co (seed only)
+# HTTP client for fetching Open5e v2 (seed only)
 httpx>=0.24.0
 # Env and config
 python-dotenv>=1.0.0

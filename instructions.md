@@ -13,12 +13,12 @@
 [User] → [React SPA] → [FastAPI] → [PostgreSQL / SQLite]
                     ↑                    ↑
                     |                    |
-              [Seed script] → [dnd5eapi.co] (one-time or on-demand)
+              [Seed script] → [Open5e v2] (one-time or on-demand)
 ```
 
 **Key decisions:**
-- All SRD reference data lives in the DB; backend reads from DB at runtime. No live dependency on dnd5eapi.co for reads.
-- Seed job (script or CLI) fetches dnd5eapi.co and upserts into reference tables. Run once per environment or when refreshing data.
+- All SRD reference data lives in the DB; backend reads from DB at runtime. No live dependency on Open5e for reads.
+- Seed job (script or CLI) fetches Open5e v2 (`srd-2024`) and upserts into reference tables. Run once per environment or when refreshing data.
 - Clean architecture: models, services, views (routers) separate; no business logic in views.
 
 ---
@@ -65,7 +65,7 @@ cp .env.example .env
 # Create DB and run migrations
 alembic upgrade head   # or: sqlalchemy-based migrations
 
-# Seed reference data from dnd5eapi.co
+# Seed reference data from Open5e v2
 python -m app.dnd_seed.run   # or: python scripts/seed_dnd.py
 
 # Start backend
@@ -102,7 +102,7 @@ npm run lint                      # Lint
 
 ### Reference tables (D&D SRD)
 
-One table per dnd5eapi.co resource. Same shape for all:
+One table per Open5e resource. Same shape for all:
 
 - `index` (TEXT, PK) — e.g. `fighter`, `elf`
 - `name` (TEXT)
@@ -230,7 +230,7 @@ DND/
 │   │   │   └── draft.py
 │   │   └── dnd_seed/
 │   │       ├── run.py           # Entry: fetch all resources, upsert
-│   │       └── client.py        # httpx client for dnd5eapi.co
+│   │       └── parsers.py       # Open5e JSON -> rules contract models
 │   ├── alembic/
 │   ├── requirements.txt
 │   └── .env.example
@@ -270,13 +270,13 @@ DND/
 ```bash
 # Backend
 DATABASE_URL="postgresql+asyncpg://user:pass@localhost:5432/dnd"   # or sqlite+aiosqlite:///./dnd.db
-DND_API_BASE="https://www.dnd5eapi.co/api/2014"   # For seed only
+OPEN5E_BASE="https://api.open5e.com/v2"   # For seed only
 
 # Frontend
 VITE_API_URL="http://localhost:8000"   # Backend base URL
 ```
 
-**Where to get keys:** None required for MVP. dnd5eapi.co is public, no API key.
+**Where to get keys:** None required for MVP. Open5e is public, no API key.
 
 ---
 
@@ -318,8 +318,8 @@ VITE_API_URL="http://localhost:8000"   # Backend base URL
 ## 12. Troubleshooting
 
 ### Seed fails with 404 or timeout
-- Cause: dnd5eapi.co down or URL change.
-- Fix: Check https://www.dnd5eapi.co/api/2014 in browser; retry seed; log failed resources.
+- Cause: Open5e down or URL change.
+- Fix: Check https://api.open5e.com/v2/classes/?document__key=srd-2024 in browser; retry seed; log failed resources.
 
 ### Frontend can’t reach backend
 - Cause: CORS or wrong VITE_API_URL.

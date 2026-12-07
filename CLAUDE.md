@@ -16,7 +16,7 @@ Domain terms are in `CONTEXT.md`; scope and status in `prd.md` and `roadmap.md`.
 - Routers stay thin: parse, call a service, return. Business logic goes in
   `app/services/`. (`routers/dnd.py` reads reference tables directly.)
 - Reference data is read-only at runtime. Only the seed script writes it and
-  calls dnd5eapi.co.
+  calls Open5e v2 (`srd-2024` data, plus converted third-party 2014 subclasses).
 - Pydantic models for request bodies. Check that referenced indices exist before
   saving a character (not implemented yet).
 - Successful responses are `{"success": true, "data": ...}`. Errors are

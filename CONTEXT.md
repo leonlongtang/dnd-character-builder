@@ -11,5 +11,5 @@ Language of the character builder and campaign app.
 - **Character**: a player's creation, belonging to a campaign and a user.
 - **Draft**: saved partial wizard state, one per campaign and user.
 - **Wizard**: the 7-step character creation flow.
-- **Seed**: the job that loads reference data from dnd5eapi.co.
+- **Seed**: the job that loads reference data from Open5e v2 (D&D 2024 SRD).
 - **Combat**: encounter tracking; deferred, not in the MVP.

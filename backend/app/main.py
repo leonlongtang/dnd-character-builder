@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="D&D Character Builder & Combat Tracker",
-    description="API for character creation and (later) combat tracking. D&D SRD data from dnd5eapi.co.",
+    description="API for character creation and (later) combat tracking. D&D 2024 SRD data from Open5e v2.",
     version="0.1.0",
     lifespan=lifespan,
 )
