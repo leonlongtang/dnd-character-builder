@@ -334,3 +334,56 @@ def test_legacy_subclass_skipped(record):
 
 def test_legacy_subclass_ignores_2024_fixtures():
     assert all(parsers.parse_legacy_subclass(c) is None for c in CLASSES)
+
+
+# ---------------------------------------------------------------- items (full contract)
+
+
+def test_every_srd_item_parses():
+    items = load("items")
+    assert len(items) == 203
+    parsed = [parsers.parse_item(r) for r in items]
+    assert len({i.key for i in parsed}) == 203
+
+
+def test_parse_item_weapon_with_mastery_and_properties():
+    sword = parsers.parse_item(by_key(load("items"), "srd-2024_greatsword"))
+    assert (sword.category, sword.cost_gp, sword.weight_lb, sword.armor) == ("weapon", 50.0, 6.0, None)
+    w = sword.weapon
+    assert (w.damage_dice, w.damage_type, w.kind) == ("2d6", "Slashing", "martial")
+    assert (w.range_normal, w.range_long) == (None, None)
+    by_name = {p.name: p for p in w.properties}
+    assert set(by_name) == {"Graze", "Heavy", "Two-Handed"}
+    assert by_name["Graze"].type == "Mastery" and by_name["Graze"].desc
+    assert by_name["Heavy"].type is None
+
+
+def test_parse_item_ranged_weapon_range():
+    bow = parsers.parse_item(by_key(load("items"), "srd-2024_shortbow")).weapon
+    assert (bow.kind, bow.range_normal, bow.range_long) == ("simple", 80, 320)
+
+
+def test_parse_item_armor_and_shield():
+    items = load("items")
+    chain = parsers.parse_item(by_key(items, "srd-2024_chain-mail"))
+    assert chain.weapon is None and chain.cost_gp == 75.0 and chain.weight_lb == 55.0
+    assert chain.armor.model_dump() == {"ac_base": 16, "ac_add_dexmod": False, "ac_cap_dexmod": None, "is_shield": False}
+    shield = parsers.parse_item(by_key(items, "srd-2024_shield"))
+    assert shield.armor.is_shield and shield.armor.ac_base == 2
+    assert shield.as_armor() == parsers.parse_armor(by_key(items, "srd-2024_shield"))
+
+
+def test_parse_item_pack_and_plain_gear():
+    items = load("items")
+    pack = parsers.parse_item(by_key(items, "srd-2024_dungeoneers-pack"))
+    assert (pack.category, pack.cost_gp, pack.weight_lb, pack.weapon, pack.armor) == ("equipment-pack", 12.0, 55.0, None, None)
+    assert "Backpack" in pack.desc
+    rope = parsers.parse_item(by_key(items, "srd-2024_rope"))
+    assert rope.weapon is None and rope.armor is None and rope.as_armor() is None
+
+
+def test_parse_item_rejects_weapon_without_kind():
+    rec = dict(by_key(load("items"), "srd-2024_greatsword"))
+    rec["weapon"] = {**rec["weapon"], "is_simple": False, "is_martial": False}
+    with pytest.raises(parsers.ParseError):
+        parsers.parse_item(rec)

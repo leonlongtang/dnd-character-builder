@@ -19,15 +19,19 @@ from app.services.rules.tables.class_options import SUBCLASS_LEVEL
 from app.services.rules.contracts import (
     CountRow,
     EquipmentOption,
+    ArmorStats,
     FeatureText,
+    ItemProperty,
     RefArmor,
     RefBackground,
     RefClass,
     RefFeat,
+    RefItem,
     RefSpecies,
     RefSpell,
     SkillChoice,
     SpellSlotRow,
+    WeaponStats,
 )
 
 KEY_PREFIX = "srd-2024_"
@@ -493,4 +497,61 @@ def parse_armor(record: dict) -> RefArmor | None:
         ac_add_dexmod=bool(armor["ac_add_dexmod"]),
         ac_cap_dexmod=armor["ac_cap_dexmod"],
         is_shield=record["key"].removeprefix(KEY_PREFIX) == "shield",
+    )
+
+
+_RANGE_RE = re.compile(r"Range\s+(\d+)\s*/\s*(\d+)")
+
+
+def _weapon_stats(key: str, weapon: dict) -> WeaponStats:
+    props = [
+        ItemProperty(
+            name=p["property"]["name"],
+            type=p["property"].get("type"),
+            desc=p["property"].get("desc") or "",
+            detail=p.get("detail"),
+        )
+        for p in weapon["properties"]
+    ]
+    kind = "simple" if weapon["is_simple"] else "martial" if weapon["is_martial"] else None
+    if kind is None:
+        raise ParseError(key, "weapon", "neither simple nor martial")
+    normal = long = None
+    for p in props:
+        m = _RANGE_RE.search(p.detail or "")
+        if m:
+            normal, long = int(m.group(1)), int(m.group(2))
+            break
+    return WeaponStats(
+        damage_dice=weapon["damage_dice"],
+        damage_type=weapon["damage_type"]["name"],
+        kind=kind,
+        range_normal=normal,
+        range_long=long,
+        properties=props,
+    )
+
+
+@_guarded
+def parse_item(record: dict) -> RefItem:
+    """Any item from ``items/``, with optional weapon and armor parts."""
+    key = record["key"]
+    armor = record.get("armor")
+    weapon = record.get("weapon")
+    return RefItem(
+        key=key,
+        name=record["name"],
+        desc=record.get("desc") or "",
+        category=record["category"]["key"],
+        cost_gp=float(record["cost"] or 0),
+        weight_lb=float(record["weight"] or 0),
+        weapon=_weapon_stats(key, weapon) if weapon else None,
+        armor=ArmorStats(
+            ac_base=armor["ac_base"],
+            ac_add_dexmod=bool(armor["ac_add_dexmod"]),
+            ac_cap_dexmod=armor["ac_cap_dexmod"],
+            is_shield=key.removeprefix(KEY_PREFIX) == "shield",
+        )
+        if armor
+        else None,
     )

@@ -182,6 +182,74 @@ class RefArmor(_Model):
     is_shield: bool = False
 
 
+class ItemProperty(_Model):
+    """A weapon property with its rules text. ``type`` is ``"Mastery"`` for mastery properties, else ``None``.
+
+    Example: ``{"name": "Ammunition", "type": null, "desc": "...", "detail": "Range 80/320; Arrow"}``
+    """
+
+    name: str
+    type: str | None = None
+    desc: str = ""
+    detail: str | None = None
+
+
+class WeaponStats(_Model):
+    """Weapon part of an item. ``range_normal``/``range_long`` (feet) are set for Ammunition and Thrown weapons."""
+
+    damage_dice: str
+    damage_type: str
+    kind: Literal["simple", "martial"]
+    range_normal: int | None = None
+    range_long: int | None = None
+    properties: list[ItemProperty] = Field(default_factory=list)
+
+
+class ArmorStats(_Model):
+    """Armor part of an item (shields included)."""
+
+    ac_base: int
+    ac_add_dexmod: bool = False
+    ac_cap_dexmod: int | None = None
+    is_shield: bool = False
+
+
+class RefItem(_Model):
+    """Any ``srd-2024`` item from ``items/``, stored in ``ref_items.data``.
+
+    Example: ``{"key": "srd-2024_greatsword", "name": "Greatsword", "desc": "A greatsword.", "category": "weapon",
+    "cost_gp": 50.0, "weight_lb": 6.0, "weapon": {...}, "armor": null}``
+    """
+
+    key: str
+    name: str
+    desc: str = ""
+    category: str
+    cost_gp: float = 0
+    weight_lb: float = 0
+    weapon: WeaponStats | None = None
+    armor: ArmorStats | None = None
+
+    def as_armor(self) -> RefArmor | None:
+        """The rules view of an armor item; ``None`` when the item has no armor part."""
+        if self.armor is None:
+            return None
+        return RefArmor(key=self.key, name=self.name, **self.armor.model_dump())
+
+
+def armor_from_row(data: dict) -> RefArmor | None:
+    """``RefArmor`` for a ``ref_items.data`` row, or ``None`` if the row is not armor.
+
+    Rows seeded by ``parse_item`` carry an ``armor`` part. Rows seeded before that change are flat ``RefArmor``
+    records (they have ``ac_base``); they stay readable until the next reseed rewrites them.
+    """
+    if data.get("armor"):
+        return RefItem.model_validate(data).as_armor()
+    if "ac_base" in data:
+        return RefArmor.model_validate(data)
+    return None
+
+
 # ---------------------------------------------------------------- choices
 
 

@@ -98,11 +98,8 @@ def _item_category(data: dict[str, Any]) -> str:
 async def list_items(session: AsyncSession, category: str | None = None) -> list[dict[str, Any]]:
     """Armor items. Category is 'armor' or 'shield' (derived from is_shield; the contract has no category field)."""
     rows = (await session.scalars(select(models.RefItem).order_by(models.RefItem.name))).all()
-    return [
-        contracts.RefArmor.model_validate(r.data).model_dump()
-        for r in rows
-        if category is None or _item_category(r.data) == category
-    ]
+    armors = [a.model_dump() for a in (contracts.armor_from_row(r.data) for r in rows) if a]
+    return [a for a in armors if category is None or _item_category(a) == category]
 
 
 def get_options() -> dict[str, Any]:

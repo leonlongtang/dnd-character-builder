@@ -44,7 +44,7 @@ RESOURCES = [
     Resource("backgrounds", "backgrounds/", models.RefBackground, parsers.parse_background),
     Resource("feats", "feats/", models.RefFeat, parsers.parse_feat),
     Resource("spells", "spells/", models.RefSpell, parsers.parse_spell),
-    Resource("items", "items/", models.RefItem, parsers.parse_armor, "document__key__in"),
+    Resource("items", "items/", models.RefItem, parsers.parse_item, "document__key__in"),
 ]
 
 
