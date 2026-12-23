@@ -4,15 +4,20 @@ import { SrdNote } from "../components/wizard/ui";
 import { fetchClasses } from "../lib/api";
 import type { RefClass } from "../types/rules";
 
+/** Reference data never changes at runtime. Kept so the tiles are there at once when coming back from a class. */
+let loaded: RefClass[] | null = null;
+
 export default function ClassesPage() {
-  const [classes, setClasses] = useState<RefClass[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [classes, setClasses] = useState<RefClass[]>(loaded ?? []);
+  const [loading, setLoading] = useState(!loaded);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (loaded) return;
     let cancelled = false;
     fetchClasses()
       .then((data) => {
+        if (data.length > 0) loaded = data;
         if (!cancelled) setClasses(data);
       })
       .catch((err) => {

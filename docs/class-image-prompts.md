@@ -14,6 +14,17 @@ Generate each image with the Perchance fantasy image generator
    `srd-2024_` prefix (for example `rogue.webp`, `thief.webp`). A missing image falls back to the class icon, and a missing
    subclass image just means no banner.
 
+### Replacing a class painting
+
+The class pages animate the paintings, and the animation is placed by hand on the current files. After replacing one:
+
+- Update its entry in `frontend/src/lib/classArt/scenes.ts` (where the fire, lights and character are) and its
+  `CHARACTER_X` in `layout.ts`. Keep the size at 1376 x 768.
+- `rogue-gone.webp` is `rogue.webp` with the character painted out, for her vanishing move. Redo it, or remove `vanishTo`
+  from the rogue's scene.
+
+Subclass images are not animated and need none of this.
+
 ## Structure
 
 Every prompt reads: "wide cinematic fantasy scene, a `<race>` `<class>` standing on the right side of the frame,
