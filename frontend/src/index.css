@@ -111,15 +111,13 @@
   .spell-card .rules-text th { color: inherit; }
   .spell-card .rules-text th,
   .spell-card .rules-text td { border-color: rgb(43 33 23 / 0.25); }
+  /* Transparent ink drawings, already centred (scripts/spell_art_cutout.py): they sit straight on the parchment. */
   .spell-art {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
+    aspect-ratio: 8 / 5;
     margin-top: 0.75rem;
-    border: 3px solid var(--ink);
-    border-radius: 4px 2px 5px 3px;
   }
   .spell-stamp {
     display: inline-block;

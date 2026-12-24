@@ -1,7 +1,17 @@
 # Spell card art prompts
 
 339 spells from `dnd2024.db`, grouped by level. Each prompt is self-contained:
-copy one into an image generator, then place the result in the card's top-right corner.
+copy one into an image generator and save the result as `frontend/public/spell-art/<slug>.jpg` (the spell key without
+`srd-2024_`). Then, from `frontend/`, run:
+
+```sh
+pip install opencv-python-headless numpy
+python scripts/spell_art_cutout.py
+```
+
+It lifts the ink off the paper, removes a frame if the generator drew one, centres the drawing, and replaces the raw file
+with a transparent `<slug>.webp`. Cards only show `.webp` art.
+
 Colors follow the card tint for the spell's school (see `.spell-card[data-school]` in `frontend/src/index.css`).
 
 
