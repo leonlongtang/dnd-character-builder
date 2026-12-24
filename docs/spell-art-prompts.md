@@ -542,7 +542,7 @@ A goblet glowing as dark smoke rises away from it. Color accents in the subject'
 *Necromancy*
 
 ```text
-A sickly green ray with a queasy face. Color accents in the subject's own colors, with touches of murky olive green, bone white and grey. Hand-drawn ink doodle illustration in the style of a handmade D&D spell card: bold, slightly wobbly black ink linework, loose watercolor and marker color accents, a few ink splatters and tiny sparkle/dot marks around it. Isolated on a plain white background, no text, no letters, no frame or border, no card. Square composition, subject centered with empty margin, so it can sit in the top-right corner of a parchment card.
+A beam of sickly green magical energy shooting from a fingertip, with a queasy green face. Color accents in the subject's own colors, with touches of murky olive green, bone white and grey. Hand-drawn ink doodle illustration in the style of a handmade D&D spell card: bold, slightly wobbly black ink linework, loose watercolor and marker color accents, a few ink splatters and tiny sparkle/dot marks around it. Isolated on a plain white background, no text, no letters, no frame or border, no card. Square composition, subject centered with empty margin, so it can sit in the top-right corner of a parchment card.
 ```
 
 ### Sanctuary
@@ -671,7 +671,7 @@ An arm covered in rough tree bark with a leaf sprouting. Color accents in the su
 *Transmutation*
 
 ```text
-An eye covered by a black blindfold next to an ear with a cross. Color accents in the subject's own colors, with touches of ochre gold and amber. Hand-drawn ink doodle illustration in the style of a handmade D&D spell card: bold, slightly wobbly black ink linework, loose watercolor and marker color accents, a few ink splatters and tiny sparkle/dot marks around it. Isolated on a plain white background, no text, no letters, no frame or border, no card. Square composition, subject centered with empty margin, so it can sit in the top-right corner of a parchment card.
+An eye covered by a black blindfold next to an ear crossed out with a bold red X. Color accents in the subject's own colors, with touches of ochre gold and amber. Hand-drawn ink doodle illustration in the style of a handmade D&D spell card: bold, slightly wobbly black ink linework, loose watercolor and marker color accents, a few ink splatters and tiny sparkle/dot marks around it. Isolated on a plain white background, no text, no letters, no frame or border, no card. Square composition, subject centered with empty margin, so it can sit in the top-right corner of a parchment card.
 ```
 
 ### Blur
