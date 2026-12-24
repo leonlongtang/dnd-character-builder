@@ -14,7 +14,7 @@ function artSlug(key: string): string {
   return key.replace(/^srd-2024_/, "");
 }
 
-/** True when `public/spell-art/<slug>.jpg` is in the generated manifest. */
+/** True when `public/spell-art/<slug>.webp` is in the generated manifest. */
 export function hasArt(key: string): boolean {
   return ART.has(artSlug(key));
 }
@@ -85,10 +85,10 @@ export function SpellCard({ spell }: { spell: CardSpell }) {
       {hasArt(spell.key) && (
         <img
           className="spell-art"
-          src={`/spell-art/${artSlug(spell.key)}.jpg`}
+          src={`/spell-art/${artSlug(spell.key)}.webp`}
           alt=""
-          width={640}
-          height={360}
+          width={800}
+          height={500}
           loading="lazy"
           onError={(e) => {
             e.currentTarget.hidden = true;

@@ -111,15 +111,13 @@
   .spell-card .rules-text th { color: inherit; }
   .spell-card .rules-text th,
   .spell-card .rules-text td { border-color: rgb(43 33 23 / 0.25); }
+  /* Transparent ink drawings, already centred (scripts/spell_art_cutout.py): they sit straight on the parchment. */
   .spell-art {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
+    aspect-ratio: 8 / 5;
     margin-top: 0.75rem;
-    border: 3px solid var(--ink);
-    border-radius: 4px 2px 5px 3px;
   }
   .spell-stamp {
     display: inline-block;
@@ -132,4 +130,108 @@
   }
   .spell-stamp:nth-child(odd) { transform: rotate(-2deg); }
   .spell-stamp-tint { color: var(--ink); border-color: rgb(var(--tint)); background: rgb(var(--tint) / 0.14); font-weight: 700; }
+}
+
+/* Class pages: the painting fills the screen and comes to life (src/lib/classArt). */
+@layer components {
+  .class-hero { position: relative; margin: -2rem -1rem 0; overflow: hidden; }
+  .class-stage { position: absolute; inset: 0 0 auto; height: 100%; overflow: hidden; }
+  .class-stage > img { position: absolute; max-width: none; }
+  .class-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .class-hero:not([data-arrived]) .class-stage { visibility: hidden; }
+  .class-paint { animation: class-paint-in 0.5s; }
+  @keyframes class-paint-in { from { opacity: 0; } }
+  .class-art-flight { position: fixed; z-index: 30; overflow: hidden; pointer-events: none; }
+  .class-art-flight img { position: absolute; max-width: none; }
+
+  .class-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgb(8 8 9 / 0.9), rgb(8 8 9 / 0.68) 34%, transparent 66%);
+  }
+  .class-hero-bar {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    padding: 0.875rem 1rem;
+    pointer-events: none;
+  }
+  .class-hero-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border-radius: 999px;
+    background: rgb(12 12 13 / 0.6);
+    font-size: 0.875rem;
+  }
+  .class-hero-pill:hover { background: var(--color-raised); }
+
+  .class-hero-copy {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    min-height: calc(100svh - 3.5rem);
+    max-width: min(56%, 45rem);
+    padding: 4.75rem 1rem 2.5rem;
+    pointer-events: none;
+  }
+  .class-hero-copy a, .class-hero-action { pointer-events: auto; }
+  .class-hero-copy h1 { font-family: var(--font-serif); font-size: clamp(2.75rem, 6.4vw, 5.25rem); line-height: 1.05; color: #fff; }
+  .class-hero-copy h1 i { display: inline-block; font-style: normal; }
+  .class-hero-action {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 1.25rem;
+    border-radius: 10px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+    animation: class-paint-in 0.5s;
+  }
+  .class-hero-action:hover { background: var(--color-accent-hi); }
+  .class-hero-action:active { scale: 0.96; }
+
+  @media (width >= 40rem) {
+    .class-hero { margin-inline: -1.5rem; }
+    .class-hero-copy, .class-hero-bar { padding-inline: 1.5rem; }
+  }
+  @media (width >= 60rem) {
+    .class-hero-copy, .class-hero-bar { padding-inline: 3rem; }
+  }
+
+  /* Phones and portrait screens: art on top, text below. Same query as STACKED in classArt/layout.ts. */
+  @media (max-width: 820px), (max-aspect-ratio: 1/1) {
+    .class-hero { --art: 58svh; }
+    .class-stage, .class-scrim { height: var(--art); inset-block-end: auto; }
+    .class-scrim { background: linear-gradient(0deg, var(--color-page) 1%, rgb(20 20 21 / 0.72) 16%, transparent 46%); }
+    .class-hero-copy { max-width: none; min-height: 0; justify-content: start; gap: 0.75rem; padding-block: calc(var(--art) - 4.625rem) 0; }
+    .class-hero-copy h1 { font-size: 2.875rem; line-height: 3.25rem; }
+    .class-hero-action { position: absolute; right: 1rem; top: calc(var(--art) - 4.375rem); padding-inline: 0.875rem; font-size: 0.9375rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .class-scrim, .class-hero-bar { transition: opacity 0.6s; }
+    .class-hero-copy > :not(h1, .class-hero-action) {
+      transition: opacity 0.6s, translate 0.8s cubic-bezier(0.22, 0.9, 0.24, 1);
+      transition-delay: calc(0.12s + var(--i, 0) * 0.075s);
+    }
+    .class-hero-copy h1 i {
+      transition: opacity 0.75s, transform 0.75s cubic-bezier(0.22, 0.9, 0.24, 1), filter 0.75s;
+      transition-delay: calc(var(--i, 0) * 0.038s);
+    }
+    .class-hero:not([data-arrived]) :is(.class-scrim, .class-hero-bar) { opacity: 0; }
+    .class-hero:not([data-arrived]) .class-hero-copy > :not(h1) { opacity: 0; translate: 0 18px; }
+    .class-hero:not([data-arrived]) .class-hero-copy h1 i { opacity: 0; transform: translateY(0.45em) rotate(5deg); filter: blur(6px); }
+  }
 }
