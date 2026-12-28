@@ -10,6 +10,8 @@ export default function CampaignsPage() {
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [newName, setNewName] = useState("");
+  const [joinCode, setJoinCode] = useState("");
+  const [isOpen, setIsOpen] = useState(true);
 
   useEffect(() => {
     getCampaigns()
@@ -24,9 +26,10 @@ export default function CampaignsPage() {
     setCreating(true);
     setError(null);
     try {
-      const c = await postCampaigns({ name: newName.trim(), is_open: true });
+      const c = await postCampaigns({ name: newName.trim(), join_code: joinCode.trim() || undefined, is_open: isOpen });
       setCampaigns((prev) => [c, ...prev]);
       setNewName("");
+      setJoinCode("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to create campaign");
     } finally {
@@ -40,17 +43,36 @@ export default function CampaignsPage() {
     <div className="max-w-3xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-medium">Campaigns</h1>
-        <span className="text-mute text-sm">as {username}</span>
+        <div className="flex items-center gap-4">
+          <span className="text-mute text-sm">as {username}</span>
+          <Link to="/campaigns/join" className="px-3 py-1.5 text-sm border border-accent text-accent rounded-lg hover:bg-accent-soft">
+            Join a campaign
+          </Link>
+        </div>
       </div>
 
-      <form onSubmit={handleCreate} className="flex gap-2 mb-6">
+      <form onSubmit={handleCreate} className="flex flex-wrap gap-2 mb-6">
         <input
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           placeholder="New campaign name"
-          className="flex-1 px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
+          aria-label="New campaign name"
+          className="flex-1 min-w-48 px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
         />
+        <input
+          type="text"
+          value={joinCode}
+          onChange={(e) => setJoinCode(e.target.value)}
+          maxLength={32}
+          placeholder="Join code (optional)"
+          aria-label="Join code (optional)"
+          className="w-48 px-3 py-2 border border-line rounded-lg focus:outline-none focus:ring-2 focus:ring-accent"
+        />
+        <label className="flex items-center gap-2 text-sm text-sub">
+          <input type="checkbox" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />
+          Open to anyone
+        </label>
         <button
           type="submit"
           disabled={creating || !newName.trim()}
