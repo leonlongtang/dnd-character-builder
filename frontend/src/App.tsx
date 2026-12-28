@@ -7,6 +7,7 @@ import CharacterWizardPage from "./pages/CharacterWizardPage";
 import ClassesPage from "./pages/ClassesPage";
 import ClassPage from "./pages/ClassPage";
 import EquipmentPage from "./pages/EquipmentPage";
+import JoinCampaignPage from "./pages/JoinCampaignPage";
 import SpellGalleryPage from "./pages/SpellGalleryPage";
 import SpellsPage from "./pages/SpellsPage";
 import LoginPage from "./pages/LoginPage";
@@ -29,6 +30,14 @@ function AppRoutes() {
         element={
           <RequireUser>
             <CampaignsPage />
+          </RequireUser>
+        }
+      />
+      <Route
+        path="/campaigns/join"
+        element={
+          <RequireUser>
+            <JoinCampaignPage />
           </RequireUser>
         }
       />

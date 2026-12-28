@@ -46,7 +46,13 @@ export default function LobbyPage() {
         </Link>
       </div>
       <h1 className="font-serif text-4xl mb-1">{campaign.name}</h1>
-      <p className="text-mute text-sm mb-8">Lobby</p>
+      <p className="text-mute text-sm mb-8">
+        Lobby
+        {campaign.join_code && (
+          <> · Join code <code className="px-1.5 py-0.5 bg-raised rounded text-ink">{campaign.join_code}</code></>
+        )}
+        {!campaign.is_open && " · Closed (code only)"}
+      </p>
 
       <section className="mb-8">
         <h2 className="text-lg font-medium mb-2">Create character</h2>
